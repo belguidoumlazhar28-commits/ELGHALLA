@@ -195,21 +195,25 @@
 
         const qrUrl = qrImage.tagName === "CANVAS" ? qrImage.toDataURL("image/png") : qrImage.src;
         const compact = document.createElement("div");
-        compact.style.cssText = "width:900px;min-height:520px;background:#f8fafc;color:#0f172a;font-family:Tahoma,Arial,sans-serif;direction:rtl;border:2px solid #bac5d3;border-radius:18px;overflow:hidden";
+        compact.style.cssText = "position:relative;width:900px;height:520px;background:#f8fafc;color:#102a43;font-family:'Segoe UI',Tahoma,Arial,sans-serif;direction:rtl;border:1px solid #d5dee9;border-radius:22px;overflow:hidden;box-shadow:0 20px 55px rgba(15,41,82,.16)";
         compact.innerHTML = `
-          <div style="direction:ltr;text-align:left;background:#0f2952;color:white;padding:28px 32px">
-            <div style="font-size:34px;font-weight:bold">${esc(document.getElementById("company").value.trim())}</div>
-            <div style="margin-top:10px;font-size:18px;color:#cbd5e1">REF: ${esc(document.getElementById("ref").value.trim())} &nbsp; | &nbsp; ${esc(document.getElementById("datetime").value.trim())}</div>
-          </div>
-          <div style="display:flex;direction:ltr;align-items:center;justify-content:space-between;padding:34px 38px">
-            <div style="direction:ltr;text-align:left;flex:1">
-              <div style="background:#e2e8f0;border:2px solid #0f2952;border-radius:10px;padding:14px 16px;color:#0f2952;font-size:21px;font-weight:bold">Inspecteur de maintenance : ${esc(document.getElementById("inspector").value.trim())}</div>
-              <div style="margin-top:26px;color:#475569;font-size:18px;direction:rtl;text-align:right">امسح QR Code لفتح التقرير الكامل</div>
+          <div style="position:absolute;inset:0 0 auto 0;height:150px;background:linear-gradient(135deg,#102a43 0%,#173f67 100%)">
+            <div style="position:absolute;top:30px;right:38px;width:6px;height:90px;border-radius:20px;background:#38bdf8"></div>
+            <div style="direction:ltr;text-align:left;padding:31px 38px 25px 58px">
+              <div style="font-size:32px;font-weight:800;letter-spacing:-.5px;color:#fff">${esc(document.getElementById("company").value.trim())}</div>
+              <div style="margin-top:10px;font-size:17px;color:#cbd5e1">REF: ${esc(document.getElementById("ref").value.trim())} &nbsp; | &nbsp; ${esc(document.getElementById("datetime").value.trim())}</div>
             </div>
-            <img src="${qrUrl}" style="width:300px;height:300px;margin-right:32px" />
+          </div>
+          <div style="position:absolute;right:38px;top:190px;width:430px">
+            <div style="font-size:14px;font-weight:800;color:#64748b;margin-bottom:10px;text-align:right">المفتش المسؤول</div>
+            <div style="direction:ltr;text-align:left;background:#fff;border:1.5px solid #173f67;border-radius:14px;padding:17px 18px;color:#102a43;font-size:21px;font-weight:800;box-shadow:0 10px 24px rgba(15,41,82,.08)">Inspecteur de maintenance : ${esc(document.getElementById("inspector").value.trim())}</div>
+            <div style="margin-top:26px;padding:15px 18px;border-right:4px solid #38bdf8;background:#eef5fa;border-radius:10px;text-align:right;color:#475569;font-size:17px;font-weight:700">امسح رمز QR لفتح التقرير الكامل</div>
+          </div>
+          <div style="position:absolute;left:38px;top:176px;width:330px;height:330px;border-radius:18px;background:#fff;border:1px solid #dbe3ec;padding:17px;box-shadow:0 14px 34px rgba(15,41,82,.12)">
+            <img src="${qrUrl}" style="display:block;width:296px;height:296px;object-fit:contain" />
           </div>`;
         document.body.appendChild(compact);
-        const canvas = await html2canvas(compact,{scale:2,useCORS:true,backgroundColor:"#f8fafc",windowWidth:940,windowHeight:560});
+        const canvas = await html2canvas(compact,{scale:2,useCORS:true,backgroundColor:"#f8fafc",width:900,height:520,windowWidth:940,windowHeight:560});
         compact.remove();
         saveImageUrl(canvas.toDataURL("image/png",1),`ELGHALLA_${ref.value||"rapport"}.png`);
       } catch(error) {
