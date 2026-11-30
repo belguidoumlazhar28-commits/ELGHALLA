@@ -90,7 +90,7 @@
         <div><label>التاريخ والوقت</label><input id="datetime" value="30/11/2026 08:15" /></div>
       </div>
       <label>اسم المؤسسة</label><input id="company" value="SARL - PLASTIQUE- ELGHALLA" />
-      <label>المفتش</label><input id="inspector" value="R.Belguidoum" />
+      <label>المسؤول</label><input id="inspector" value="R.Belguidoum" />
 
       <h2>حالة الخطوط</h2><div id="lines"></div>
       <button class="add" type="button" onclick="addLine()">+ إضافة خط</button>
@@ -161,7 +161,7 @@
       const ref=document.getElementById("ref").value.trim();
       const datetime=document.getElementById("datetime").value.trim();
       const inspector=document.getElementById("inspector").value.trim();
-      const sig=`Inspecteur de maintenance : ${inspector}`;
+      const sig=`Technicien maintenance : ${inspector}`;
       const linesHtml=reportLines.map(x=>`<tr><td>${esc(x.line||"-")}</td><td class="${x.status=== "ACTIVE"?"active":"desactive"}">${esc(x.status)}</td><td>${esc(x.observation||"-")}</td></tr>`).join("");
       const faultsHtml=faults.length?faults.map(x=>`<tr><td>${esc(x.ligne||"-")}</td><td>${esc(x.panne||"-")}</td><td>${esc(x.action||"-")}</td><td>${esc(x.status||"-")}</td></tr>`).join(""):`<tr><td colspan="4" class="empty">لا توجد أعطال</td></tr>`;
       const tasksHtml=tasks.length?tasks.map(x=>`<tr><td>${esc(x.task||"-")}</td><td>${esc(x.done||"-")}</td></tr>`).join(""):`<tr><td colspan="2" class="empty">لا توجد مهام إضافية</td></tr>`;
@@ -205,8 +205,8 @@
             </div>
           </div>
           <div style="position:absolute;right:38px;top:190px;width:430px">
-            <div style="font-size:14px;font-weight:800;color:#64748b;margin-bottom:10px;text-align:right">المفتش المسؤول</div>
-            <div style="direction:ltr;text-align:left;background:#fff;border:1.5px solid #173f67;border-radius:14px;padding:17px 18px;color:#102a43;font-size:21px;font-weight:800;box-shadow:0 10px 24px rgba(15,41,82,.08)">Inspecteur de maintenance : ${esc(document.getElementById("inspector").value.trim())}</div>
+            <div style="font-size:14px;font-weight:800;color:#64748b;margin-bottom:10px;text-align:right">المسؤول</div>
+            <div style="direction:ltr;text-align:left;background:#fff;border:1.5px solid #173f67;border-radius:14px;padding:17px 18px;color:#102a43;font-size:21px;font-weight:800;box-shadow:0 10px 24px rgba(15,41,82,.08)">Technicien maintenance : ${esc(document.getElementById("inspector").value.trim())}</div>
             <div style="margin-top:26px;padding:15px 18px;border-right:4px solid #38bdf8;background:#eef5fa;border-radius:10px;text-align:right;color:#475569;font-size:17px;font-weight:700">امسح رمز QR لفتح التقرير الكامل</div>
           </div>
           <div style="position:absolute;left:38px;top:176px;width:330px;height:330px;border-radius:18px;background:#fff;border:1px solid #dbe3ec;padding:17px;box-shadow:0 14px 34px rgba(15,41,82,.12)">
