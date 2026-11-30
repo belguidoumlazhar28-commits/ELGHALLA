@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SARL - PLASTIQUE- ELGHALLA — Rapport Technique</title>
+  <style>
+    body { margin: 0; font-family: Arial, Tahoma, sans-serif; background: #e2e8f0; color: #0f172a; padding: 16px; }
+    .card { max-width: 820px; margin: 0 auto; background: #f8fafc; border-radius: 14px; overflow: hidden; border: 1px solid #cbd5e1; }
+    .header { background: #0f2952; color: #fff; padding: 18px 20px; }
+    .header h1 { margin: 0 0 6px 0; font-size: 20px; }
+    .meta { font-size: 13px; color: #cbd5e1; direction: ltr; text-align: left; }
+    .sig-box { margin: 14px 18px; padding: 10px 14px; background: #e2e8f0; border: 1.5px solid #0f2952; border-radius: 8px; color: #0f2952; font-weight: bold; direction: ltr; text-align: left; }
+    .section { padding: 0 18px 16px 18px; }
+    .section h2 { font-size: 16px; background: #475569; color: #fff; padding: 8px 12px; border-radius: 6px; margin: 14px 0 8px 0; }
+    table { width: 100%; border-collapse: collapse; background: #fff; font-size: 14px; }
+    th, td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: right; }
+    th { background: #f1f5f9; }
+    .active { color: #15803d; background: #dcfce7; font-weight: bold; text-align: center; }
+    .desactive { color: #b91c1c; background: #fee2e2; font-weight: bold; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="card" id="app">جارٍ تحميل التقرير...</div>
+  <script>
+    function decodeReport() {
+      try {
+        const match = (window.location.hash || "").match(/d=([^&]+)/);
+        if (!match) return null;
+        let b64 = match[1].replace(/-/g, "+").replace(/_/g, "/");
+        while (b64.length % 4) b64 += "=";
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return JSON.parse(new TextDecoder("utf-8").decode(bytes));
+      } catch (e) { return null; }
+    }
+    const d = decodeReport();
+    const app = document.getElementById("app");
+    if (!d) {
+      app.innerHTML = "<div class='header'><h1>تعذر قراءة التقرير من الرابط</h1></div>";
+    } else {
+      const sig = `Inspecteur de maintenance : ${d.inspector || "R.Belguidoum"}`;
+      const linesHtml = (d.lines || []).map(l => {
+        const act = String(l.status || "").toUpperCase() === "ACTIVE";
+        return `<tr><td>${l.line || ""}</td><td class="${act ? "active" : "desactive"}">${act ? "ACTIVE" : "DESACTIVE"}</td><td>${l.observation || "-"}</td></tr>`;
+      }).join("");
+      const faultsHtml = (d.faults || []).length ? d.faults.map(f =>
+        `<tr><td>${f.ligne || ""}</td><td>${f.panne || ""}</td><td>${f.action || ""}</td><td>${f.status || "تم الانتهاء"}</td></tr>`
+      ).join("") : `<tr><td colspan="4">لا توجد أعطال</td></tr>`;
+      const tasksHtml = (d.tasks || []).length ? d.tasks.map(t =>
+        `<tr><td>${t.task || ""}</td><td>${t.done || ""}</td></tr>`
+      ).join("") : `<tr><td colspan="2">لا توجد مهام إضافية</td></tr>`;
+      const partsHtml = (d.parts || []).length ? d.parts.map(p =>
+        `<tr><td>${p.name || ""}</td><td>${p.specs || ""}</td><td>${p.qty || ""}</td></tr>`
+      ).join("") : `<tr><td colspan="3">لا توجد قطع غيار</td></tr>`;
+      app.innerHTML = `
+        <div class="header"><h1>${d.company || "SARL - PLASTIQUE- ELGHALLA"}</h1><div class="meta">REF: ${d.ref || ""} | ${d.datetime || ""}</div></div>
+        <div class="sig-box">${sig}</div>
+        <div class="section">
+          <h2>حالة الخطوط</h2><table><thead><tr><th>الخط</th><th>الحالة</th><th>الملاحظة</th></tr></thead><tbody>${linesHtml}</tbody></table>
+          <h2>قسم الأعطال</h2><table><thead><tr><th>الخط</th><th>العطل</th><th>الإجراء المنفذ</th><th>الحالة النهائية</th></tr></thead><tbody>${faultsHtml}</tbody></table>
+          <h2>المهام غير المرتبطة بالأعطال</h2><table><thead><tr><th>المهمة</th><th>ما تم إنجازه</th></tr></thead><tbody>${tasksHtml}</tbody></table>
+          <h2>جدول قطع الغيار المطلوبة</h2><table><thead><tr><th>الاسم</th><th>المواصفات التقنية</th><th>الكمية</th></tr></thead><tbody>${partsHtml}</tbody></table>
+          <h2>ملاحظات</h2><table><tbody><tr><td>${d.notes || "-"}</td></tr></tbody></table>
+          <div class="sig-box">${sig}</div>
+        </div>`;
+    }
+  </script>
+</body>
+</html>
