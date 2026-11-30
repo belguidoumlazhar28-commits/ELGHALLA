@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>تقرير ELGHALLA اليومي</title>
+  <title>تقرير ELGHALLا اليومي</title>
   <style>
     :root { --navy:#0f2952; --blue:#2563eb; --slate:#475569; --line:#cbd5e1; --bg:#eef2f7; }
     * { box-sizing:border-box; }
@@ -159,10 +159,37 @@
     }
     function clearAll(){ if(confirm("إزالة المعطيات وبدء تقرير جديد؟")){localStorage.removeItem("elghalla-daily-report");location.reload();} }
     async function downloadImage(){
-      updateCard();
       const card=document.getElementById("reportCard");
-      const canvas=await html2canvas(card,{scale:2,useCORS:true,backgroundColor:"#f8fafc",windowWidth:card.scrollWidth+40,windowHeight:card.scrollHeight+40});
-      const link=document.createElement("a");link.download=`ELGHALLA_${ref.value||"rapport"}.png`;link.href=canvas.toDataURL("image/png",1);link.click();
+      try {
+        updateCard();
+        const canvas=await html2canvas(card,{scale:2,useCORS:true,backgroundColor:"#f8fafc",windowWidth:card.scrollWidth+40,windowHeight:card.scrollHeight+40});
+        saveImageUrl(canvas.toDataURL("image/png",1),`ELGHALLA_${ref.value||"rapport"}.png`);
+      } catch(error) {
+        alert("تعذر إنشاء الصورة PNG. حاول مرة أخرى أو خفّض عدد الأسطر.");
+        console.error(error);
+      }
+    }
+    function saveImageUrl(dataUrl, filename) {
+      fetch(dataUrl)
+        .then(r => r.blob())
+        .then(blob => {
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          link.href = url;
+          link.download = filename;
+          link.rel = "noopener";
+          document.body.appendChild(link);
+          link.click();
+          setTimeout(() => URL.revokeObjectURL(url), 30000);
+        })
+        .catch(() => {
+          const link = document.createElement("a");
+          link.href = dataUrl;
+          link.target = "_blank";
+          link.download = filename;
+          document.body.appendChild(link);
+          link.click();
+        });
     }
     async function encodePayload(obj) {
       const raw = new TextEncoder().encode(JSON.stringify(obj));
@@ -221,7 +248,9 @@
           ? qrImage.toDataURL("image/png")
           : qrImage.src;
         if (downloadUrl) {
-          document.getElementById("qrLink").innerHTML = `<a href="${downloadUrl}" download="QR_ELGHALLA_${payload.ref || "rapport"}.png" style="color:#7c3aed;text-decoration:underline">تحميل QR Code</a>`;
+          document.getElementById("qrLink").innerHTML = `<button type="button" style="background:#7c3aed;color:#fff;width:100%" onclick="saveImageUrl('${downloadUrl}','QR_ELGHALLA_${payload.ref || "rapport"}.png')">تحميل QR PNG</button>`;
+        } else {
+          document.getElementById("qrLink").innerHTML = "اضغط مطولًا على الـQR لحفظ الصورة";
         }
       }, 100);
     }
