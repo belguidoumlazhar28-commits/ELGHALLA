@@ -3,92 +3,261 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SARL - PLASTIQUE- ELGHALLA — Rapport Technique</title>
+  <title>تقرير ELGHALLA اليومي</title>
   <style>
-    body { margin: 0; font-family: Arial, Tahoma, sans-serif; background: #e2e8f0; color: #0f172a; padding: 16px; }
-    .card { max-width: 820px; margin: 0 auto; background: #f8fafc; border-radius: 14px; overflow: hidden; border: 1px solid #cbd5e1; }
-    .header { background: #0f2952; color: #fff; padding: 18px 20px; }
-    .header h1 { margin: 0 0 6px 0; font-size: 20px; }
-    .meta { font-size: 13px; color: #cbd5e1; direction: ltr; text-align: left; }
-    .sig-box { margin: 14px 18px; padding: 10px 14px; background: #e2e8f0; border: 1.5px solid #0f2952; border-radius: 8px; color: #0f2952; font-weight: bold; direction: ltr; text-align: left; }
-    .section { padding: 0 18px 16px 18px; }
-    .section h2 { font-size: 16px; background: #475569; color: #fff; padding: 8px 12px; border-radius: 6px; margin: 14px 0 8px 0; }
-    table { width: 100%; border-collapse: collapse; background: #fff; font-size: 14px; }
-    th, td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: right; }
-    th { background: #f1f5f9; }
-    .active { color: #15803d; background: #dcfce7; font-weight: bold; text-align: center; }
-    .desactive { color: #b91c1c; background: #fee2e2; font-weight: bold; text-align: center; }
+    :root { --navy:#0f2952; --blue:#2563eb; --slate:#475569; --line:#cbd5e1; --bg:#eef2f7; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Tahoma, Arial, sans-serif; background:var(--bg); color:#0f172a; }
+    .app { display:grid; grid-template-columns:minmax(300px,390px) 1fr; min-height:100vh; }
+    .editor { background:#fff; border-left:1px solid var(--line); padding:20px; overflow:auto; max-height:100vh; }
+    h1 { margin:0 0 16px; color:var(--navy); font-size:21px; }
+    h2 { margin:18px 0 8px; font-size:15px; color:var(--navy); }
+    label { display:block; margin:9px 0 5px; font-size:13px; font-weight:bold; }
+    input, textarea, select { width:100%; border:1px solid var(--line); border-radius:8px; padding:9px 10px; font:14px Tahoma, Arial, sans-serif; background:#fff; }
+    textarea { min-height:68px; resize:vertical; }
+    .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .row-box { border:1px solid #dbe3ed; border-radius:9px; padding:8px; margin-bottom:8px; background:#f8fafc; }
+    .line-grid { display:grid; grid-template-columns:1fr 112px 26px; gap:6px; }
+    .detail-grid { display:grid; grid-template-columns:1fr 100px 26px; gap:6px; }
+    button { border:0; border-radius:8px; padding:9px 12px; cursor:pointer; font:13px Tahoma, Arial, sans-serif; }
+    .add { background:#e8efff; color:#1d4ed8; width:100%; }
+    .remove { background:#fee2e2; color:#b91c1c; height:38px; }
+    .actions { display:flex; gap:8px; margin-top:16px; position:sticky; bottom:-20px; background:#fff; padding:12px 0 4px; }
+    .download { background:#16a34a; color:#fff; flex:1; }
+    .clear { background:#64748b; color:#fff; }
+    .preview-wrap { padding:24px; overflow:auto; display:flex; align-items:flex-start; justify-content:center; }
+    .card { width:900px; background:#f8fafc; border:2px solid #bac5d3; border-radius:16px; overflow:hidden; direction:rtl; }
+    .card-header { background:var(--navy); color:#fff; padding:24px 28px; direction:ltr; text-align:left; }
+    .card-header h2 { color:#fff; margin:0 0 8px; font-size:26px; direction:ltr; }
+    .card-meta { color:#cbd5e1; font-size:16px; }
+    .card-body { padding:18px 24px 24px; }
+    .sig { background:#e2e8f0; border:2px solid var(--navy); border-radius:9px; padding:10px 14px; color:var(--navy); font-weight:bold; direction:ltr; text-align:left; }
+    .section-title { margin:16px 0 7px; background:var(--slate); color:#fff; border-radius:7px; padding:8px 12px; font-size:16px; }
+    table { width:100%; border-collapse:collapse; table-layout:fixed; background:#fff; }
+    th, td { border:1px solid var(--line); padding:9px 10px; text-align:right; vertical-align:top; overflow-wrap:anywhere; word-break:normal; line-height:1.55; }
+    th { background:#eaf0f7; font-size:14px; }
+    td { font-size:14px; }
+    .active,.desactive { text-align:center; font-weight:bold; }
+    .active { background:#dcfce7; color:#15803d; }
+    .desactive { background:#fee2e2; color:#b91c1c; }
+    .bottom-sign { margin-top:16px; }
+    .empty { color:#64748b; text-align:center; }
+    .qr-box { display:none; margin-top:12px; border:1px solid var(--line); border-radius:10px; padding:10px; text-align:center; background:#fff; }
+    .qr-box div { max-width:260px; height:auto !important; }
+    .read-only .editor { display:none; }
+    .read-only .app { display:block; }
+    .read-only .preview-wrap { min-height:100vh; }
+    @media (max-width:900px) { .app{grid-template-columns:1fr}.editor{max-height:none}.preview-wrap{padding:12px}.card{width:760px} }
   </style>
+  <script src="./html2canvas.min.js"></script>
+  <script src="./qrcode.min.js"></script>
 </head>
 <body>
-  <div class="card" id="app">جارٍ تحميل التقرير...</div>
+  <div class="app">
+    <aside class="editor">
+      <h1>معطيات التقرير اليومي</h1>
+      <div class="grid2">
+        <div><label>المرجع</label><input id="ref" value="GHL-261130-01" /></div>
+        <div><label>التاريخ والوقت</label><input id="datetime" value="30/11/2026 08:15" /></div>
+      </div>
+      <label>اسم المؤسسة</label><input id="company" value="SARL - PLASTIQUE- ELGHALLA" />
+      <label>المفتش</label><input id="inspector" value="R.Belguidoum" />
+
+      <h2>حالة الخطوط</h2><div id="lines"></div>
+      <button class="add" type="button" onclick="addLine()">+ إضافة خط</button>
+
+      <h2>الأعطال</h2><div id="faults"></div>
+      <button class="add" type="button" onclick="addFault()">+ إضافة عطل</button>
+
+      <h2>المهام الإضافية</h2><div id="tasks"></div>
+      <button class="add" type="button" onclick="addTask()">+ إضافة مهمة</button>
+
+      <h2>قطع الغيار</h2><div id="parts"></div>
+      <button class="add" type="button" onclick="addPart()">+ إضافة قطعة غيار</button>
+
+      <label>ملاحظات</label><textarea id="notes">التشغيل مستقر بعد المعاينة الصباحية.</textarea>
+      <div class="actions">
+        <button class="clear" type="button" onclick="clearAll()">جديد</button>
+        <button class="download" type="button" onclick="downloadImage()">تحميل البطاقة PNG</button>
+        <button type="button" style="background:#7c3aed;color:#fff" onclick="generateQR()">توليد QR Code</button>
+      </div>
+      <div class="qr-box" id="qrBox"><div id="qrCanvas"></div><div id="qrLink" style="font-size:12px;margin-top:8px;overflow-wrap:anywhere"></div></div>
+    </aside>
+
+    <main class="preview-wrap"><article class="card" id="reportCard"></article></main>
+  </div>
+
   <script>
-    async function loadReport() {
-      const match = (window.location.hash || "").match(/d=([^&]+)/);
-      if (match) {
-        try {
-          let b64 = match[1].replace(/-/g, "+").replace(/_/g, "/");
-          while (b64.length % 4) b64 += "=";
-          const bin = atob(b64);
-          const bytes = new Uint8Array(bin.length);
-          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-          const raw = JSON.parse(new TextDecoder("utf-8").decode(bytes));
-          return {
-            company: raw.c || raw.company || "SARL - PLASTIQUE- ELGHALLA",
-            ref: raw.r || raw.ref || "",
-            datetime: raw.d || raw.datetime || "",
-            inspector: raw.i || raw.inspector || "R.Belguidoum",
-            lines: (raw.l || raw.lines || []).map(x => Array.isArray(x)
-              ? { line: x[0] || "", status: x[1] === "1" ? "ACTIVE" : "DESACTIVE", observation: x[2] || "" }
-              : x),
-            faults: raw.f || raw.faults || [],
-            tasks: raw.t || raw.tasks || [],
-            parts: raw.p || raw.parts || [],
-            notes: raw.n || raw.notes || "-"
-          };
-        } catch (e) {}
-      }
+    let reportLines = [
+      {line:"1",status:"ACTIVE",observation:""},{line:"2",status:"ACTIVE",observation:""},
+      {line:"3",status:"ACTIVE",observation:""},{line:"4",status:"ACTIVE",observation:""},
+      {line:"5",status:"DESACTIVE",observation:"Stop on wooden triangles path"},
+      {line:"Granulé",status:"ACTIVE",observation:""},{line:"Mondra",status:"ACTIVE",observation:""},{line:"Fil",status:"ACTIVE",observation:""}
+    ];
+    let faults = [{ligne:"5",panne:"توقف على مسار المثلثات الخشبية",action:"ضبط مفتاح النهاية على مسار تحرك المثلثات واختبار التشغيل",status:"تم الانتهاء"}];
+    let tasks = [{task:"فحص التغذية والتوصيلات الكهربائية",done:"تم الانتهاء"}];
+    let parts = [{name:"Limit Switch",specs:"24VDC / IP67",qty:"02"}];
 
-      const response = await fetch("./report_data.json", { cache: "no-store" });
-      if (!response.ok) throw new Error("report_data.json unavailable");
-      return response.json();
+    const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+
+    function renderEditors() {
+      document.getElementById("lines").innerHTML = reportLines.map((x,i) => `<div class="row-box line-grid">
+        <input value="${esc(x.line)}" aria-label="اسم الخط" oninput="reportLines[${i}].line=this.value;updateCard();save()">
+        <select onchange="reportLines[${i}].status=this.value;updateCard();save()"><option ${x.status === "ACTIVE" ? "selected" : ""}>ACTIVE</option><option ${x.status === "DESACTIVE" ? "selected" : ""}>DESACTIVE</option></select>
+        <button class="remove" type="button" onclick="reportLines.splice(${i},1);renderEditors();updateCard();save()">×</button>
+        <textarea style="grid-column:1/3" placeholder="الملاحظة" oninput="reportLines[${i}].observation=this.value;updateCard();save()">${esc(x.observation)}</textarea>
+      </div>`).join("");
+
+      document.getElementById("faults").innerHTML = faults.map((x,i) => `<div class="row-box">
+        <div class="detail-grid"><input placeholder="الخط" value="${esc(x.ligne)}" oninput="faults[${i}].ligne=this.value;updateCard();save()"><input placeholder="الحالة" value="${esc(x.status)}" oninput="faults[${i}].status=this.value;updateCard();save()"><button class="remove" onclick="faults.splice(${i},1);renderEditors();updateCard();save()">×</button></div>
+        <textarea style="margin-top:6px" placeholder="العطل" oninput="faults[${i}].panne=this.value;updateCard();save()">${esc(x.panne)}</textarea>
+        <textarea style="margin-top:6px" placeholder="الإجراء المنفذ" oninput="faults[${i}].action=this.value;updateCard();save()">${esc(x.action)}</textarea>
+      </div>`).join("");
+
+      document.getElementById("tasks").innerHTML = tasks.map((x,i) => `<div class="row-box detail-grid"><input placeholder="المهمة" value="${esc(x.task)}" oninput="tasks[${i}].task=this.value;updateCard();save()"><input placeholder="النتيجة" value="${esc(x.done)}" oninput="tasks[${i}].done=this.value;updateCard();save()"><button class="remove" onclick="tasks.splice(${i},1);renderEditors();updateCard();save()">×</button></div>`).join("");
+
+      document.getElementById("parts").innerHTML = parts.map((x,i) => `<div class="row-box">
+        <div class="detail-grid"><input placeholder="الاسم" value="${esc(x.name)}" oninput="parts[${i}].name=this.value;updateCard();save()"><input placeholder="الكمية" value="${esc(x.qty)}" oninput="parts[${i}].qty=this.value;updateCard();save()"><button class="remove" onclick="parts.splice(${i},1);renderEditors();updateCard();save()">×</button></div>
+        <input style="margin-top:6px" placeholder="المواصفات التقنية" value="${esc(x.specs)}" oninput="parts[${i}].specs=this.value;updateCard();save()">
+      </div>`).join("");
     }
 
-    async function renderReport() {
-      const app = document.getElementById("app");
+    function addLine(){ reportLines.push({line:"",status:"ACTIVE",observation:""});renderEditors();updateCard();save(); }
+    function addFault(){ faults.push({ligne:"",panne:"",action:"",status:"تم الانتهاء"});renderEditors();updateCard();save(); }
+    function addTask(){ tasks.push({task:"",done:"تم الانتهاء"});renderEditors();updateCard();save(); }
+    function addPart(){ parts.push({name:"",specs:"",qty:""});renderEditors();updateCard();save(); }
+
+    function updateCard(persist = true) {
+      const company=document.getElementById("company").value.trim();
+      const ref=document.getElementById("ref").value.trim();
+      const datetime=document.getElementById("datetime").value.trim();
+      const inspector=document.getElementById("inspector").value.trim();
+      const sig=`Inspecteur de maintenance : ${inspector}`;
+      const linesHtml=reportLines.map(x=>`<tr><td>${esc(x.line||"-")}</td><td class="${x.status=== "ACTIVE"?"active":"desactive"}">${esc(x.status)}</td><td>${esc(x.observation||"-")}</td></tr>`).join("");
+      const faultsHtml=faults.length?faults.map(x=>`<tr><td>${esc(x.ligne||"-")}</td><td>${esc(x.panne||"-")}</td><td>${esc(x.action||"-")}</td><td>${esc(x.status||"-")}</td></tr>`).join(""):`<tr><td colspan="4" class="empty">لا توجد أعطال</td></tr>`;
+      const tasksHtml=tasks.length?tasks.map(x=>`<tr><td>${esc(x.task||"-")}</td><td>${esc(x.done||"-")}</td></tr>`).join(""):`<tr><td colspan="2" class="empty">لا توجد مهام إضافية</td></tr>`;
+      const partsHtml=parts.length?parts.map(x=>`<tr><td>${esc(x.name||"-")}</td><td>${esc(x.specs||"-")}</td><td>${esc(x.qty||"-")}</td></tr>`).join(""):`<tr><td colspan="3" class="empty">لا توجد قطع غيار</td></tr>`;
+      document.getElementById("reportCard").innerHTML=`
+        <header class="card-header"><h2>${esc(company)}</h2><div class="card-meta">REF: ${esc(ref)} &nbsp; | &nbsp; ${esc(datetime)}</div></header>
+        <div class="card-body"><div class="sig">${esc(sig)}</div>
+          <div class="section-title">حالة الخطوط</div><table><colgroup><col style="width:20%"><col style="width:25%"><col style="width:55%"></colgroup><thead><tr><th>الخط</th><th>الحالة</th><th>الملاحظة</th></tr></thead><tbody>${linesHtml||`<tr><td colspan="3" class="empty">لا توجد خطوط</td></tr>`}</tbody></table>
+          <div class="section-title">قسم الأعطال</div><table><colgroup><col style="width:12%"><col style="width:29%"><col style="width:39%"><col style="width:20%"></colgroup><thead><tr><th>الخط</th><th>العطل</th><th>الإجراء المنفذ</th><th>الحالة النهائية</th></tr></thead><tbody>${faultsHtml}</tbody></table>
+          <div class="section-title">المهام غير المرتبطة بالأعطال</div><table><colgroup><col style="width:55%"><col style="width:45%"></colgroup><thead><tr><th>المهمة</th><th>ما تم إنجازه</th></tr></thead><tbody>${tasksHtml}</tbody></table>
+          <div class="section-title">جدول قطع الغيار المطلوبة</div><table><colgroup><col style="width:30%"><col style="width:50%"><col style="width:20%"></colgroup><thead><tr><th>الاسم</th><th>المواصفات التقنية</th><th>الكمية</th></tr></thead><tbody>${partsHtml}</tbody></table>
+          <div class="section-title">ملاحظات</div><table><tbody><tr><td>${esc(document.getElementById("notes").value.trim()||"-")}</td></tr></tbody></table>
+          <div class="sig bottom-sign">${esc(sig)}</div>
+        </div>`;
+      if (persist) save();
+    }
+
+    function save(){
+      const state={company:company.value,ref:ref.value,datetime:datetime.value,inspector:inspector.value,notes:notes.value,lines:reportLines,faults,tasks,parts};
+      localStorage.setItem("elghalla-daily-report",JSON.stringify(state));
+    }
+    function load(){
+      try { const s=JSON.parse(localStorage.getItem("elghalla-daily-report")); if(!s)return; if(s.company)company.value=s.company;if(s.ref)ref.value=s.ref;if(s.datetime)datetime.value=s.datetime;if(s.inspector)inspector.value=s.inspector;if(s.notes)notes.value=s.notes;if(s.lines)reportLines=s.lines;if(s.faults)faults=s.faults;if(s.tasks)tasks=s.tasks;if(s.parts)parts=s.parts; } catch(e){}
+    }
+    function clearAll(){ if(confirm("إزالة المعطيات وبدء تقرير جديد؟")){localStorage.removeItem("elghalla-daily-report");location.reload();} }
+    async function downloadImage(){
+      updateCard();
+      const card=document.getElementById("reportCard");
+      const canvas=await html2canvas(card,{scale:2,useCORS:true,backgroundColor:"#f8fafc",windowWidth:card.scrollWidth+40,windowHeight:card.scrollHeight+40});
+      const link=document.createElement("a");link.download=`ELGHALLA_${ref.value||"rapport"}.png`;link.href=canvas.toDataURL("image/png",1);link.click();
+    }
+    async function encodePayload(obj) {
+      const raw = new TextEncoder().encode(JSON.stringify(obj));
+      let compressed = raw;
+      let prefix = "";
+      if (window.CompressionStream) {
+        const stream = new Blob([raw]).stream().pipeThrough(new CompressionStream("gzip"));
+        compressed = new Uint8Array(await new Response(stream).arrayBuffer());
+        prefix = "z";
+      }
+      let binary = "";
+      compressed.forEach(b => binary += String.fromCharCode(b));
+      return prefix + btoa(binary).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+    }
+
+    async function decodePayload(encoded) {
+      const prefix = encoded.startsWith("z") ? "z" : "";
+      if (prefix) encoded = encoded.slice(1);
+      encoded = encoded.replace(/-/g,"+").replace(/_/g,"/");
+      while (encoded.length % 4) encoded += "=";
+      const binary = atob(encoded);
+      let bytes = Uint8Array.from(binary, c => c.charCodeAt(0));
+      if (prefix && window.DecompressionStream) {
+        const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+        bytes = new Uint8Array(await new Response(stream).arrayBuffer());
+      }
+      return JSON.parse(new TextDecoder("utf-8").decode(bytes));
+    }
+
+    async function generateQR(){
+      updateCard();
+      const payload = {
+        company: document.getElementById("company").value.trim(),
+        ref: document.getElementById("ref").value.trim(),
+        datetime: document.getElementById("datetime").value.trim(),
+        inspector: document.getElementById("inspector").value.trim(),
+        lines: reportLines,
+        faults,
+        tasks,
+        parts,
+        notes: document.getElementById("notes").value.trim()
+      };
+      const id = `${Date.now()}-${Math.random().toString(36).slice(2,8)}`;
+      const encoded = await encodePayload(payload);
+      const base = location.href.split("#")[0].split("?")[0];
+      const qrData = `${base}#r=${id}.${encoded}`;
+      const qrContainer = document.getElementById("qrCanvas");
+      qrContainer.innerHTML = "";
+      document.getElementById("qrBox").style.display = "block";
+      new QRCode(qrContainer, {text: qrData, width:260, height:260, correctLevel: QRCode.CorrectLevel.M});
+      setTimeout(() => {
+        const qrCanvas = qrContainer.querySelector("canvas");
+        const qrImage = qrCanvas || qrContainer.querySelector("img");
+        if (!qrImage) return;
+        let downloadUrl = qrImage.tagName === "CANVAS"
+          ? qrImage.toDataURL("image/png")
+          : qrImage.src;
+        if (downloadUrl) {
+          document.getElementById("qrLink").innerHTML = `<a href="${downloadUrl}" download="QR_ELGHALLA_${payload.ref || "rapport"}.png" style="color:#7c3aed;text-decoration:underline">تحميل QR Code</a>`;
+        }
+      }, 100);
+    }
+
+    async function loadReportFromHash(){
+      const match = (location.hash || "").match(/^#r=[^.]+\.(.+)$/);
+      if (!match) return false;
       try {
-        const d = await loadReport();
-        const sig = `Inspecteur de maintenance : ${d.inspector || "R.Belguidoum"}`;
-        const linesHtml = (d.lines || []).map(l => {
-          const act = String(l.status || "").toUpperCase() === "ACTIVE";
-          return `<tr><td>${l.line || ""}</td><td class="${act ? "active" : "desactive"}">${act ? "ACTIVE" : "DESACTIVE"}</td><td>${l.observation || "-"}</td></tr>`;
-        }).join("");
-        const faultsHtml = (d.faults || []).length ? d.faults.map(f =>
-          `<tr><td>${f.ligne || ""}</td><td>${f.panne || ""}</td><td>${f.action || ""}</td><td>${f.status || "تم الانتهاء"}</td></tr>`
-        ).join("") : `<tr><td colspan="4">لا توجد أعطال</td></tr>`;
-        const tasksHtml = (d.tasks || []).length ? d.tasks.map(t =>
-          `<tr><td>${t.task || ""}</td><td>${t.done || ""}</td></tr>`
-        ).join("") : `<tr><td colspan="2">لا توجد مهام إضافية</td></tr>`;
-        const partsHtml = (d.parts || []).length ? d.parts.map(p =>
-          `<tr><td>${p.name || ""}</td><td>${p.specs || ""}</td><td>${p.qty || ""}</td></tr>`
-        ).join("") : `<tr><td colspan="3">لا توجد قطع غيار</td></tr>`;
-        app.innerHTML = `
-          <div class="header"><h1>${d.company || "SARL - PLASTIQUE- ELGHALLA"}</h1><div class="meta">REF: ${d.ref || ""} | ${d.datetime || ""}</div></div>
-          <div class="sig-box">${sig}</div>
-          <div class="section">
-            <h2>حالة الخطوط</h2><table><thead><tr><th>الخط</th><th>الحالة</th><th>الملاحظة</th></tr></thead><tbody>${linesHtml}</tbody></table>
-            <h2>قسم الأعطال</h2><table><thead><tr><th>الخط</th><th>العطل</th><th>الإجراء المنفذ</th><th>الحالة النهائية</th></tr></thead><tbody>${faultsHtml}</tbody></table>
-            <h2>المهام غير المرتبطة بالأعطال</h2><table><thead><tr><th>المهمة</th><th>ما تم إنجازه</th></tr></thead><tbody>${tasksHtml}</tbody></table>
-            <h2>جدول قطع الغيار المطلوبة</h2><table><thead><tr><th>الاسم</th><th>المواصفات التقنية</th><th>الكمية</th></tr></thead><tbody>${partsHtml}</tbody></table>
-            <h2>ملاحظات</h2><table><tbody><tr><td>${d.notes || "-"}</td></tr></tbody></table>
-            <div class="sig-box">${sig}</div>
-          </div>`;
-      } catch (e) {
-        app.innerHTML = "<div class='header'><h1>تعذر تحميل التقرير</h1></div>";
+        const payload = await decodePayload(match[1]);
+        reportLines = payload.lines || [];
+        faults = payload.faults || [];
+        tasks = payload.tasks || [];
+        parts = payload.parts || [];
+        document.getElementById("company").value = payload.company || "";
+        document.getElementById("ref").value = payload.ref || "";
+        document.getElementById("datetime").value = payload.datetime || "";
+        document.getElementById("inspector").value = payload.inspector || "R.Belguidoum";
+        document.getElementById("notes").value = payload.notes || "";
+        document.body.classList.add("read-only");
+        renderEditors();
+        updateCard(false);
+        return true;
+      } catch(e){
+        alert("تعذر قراءة بيانات هذا الباركود.");
+        return false;
       }
     }
 
-    renderReport();
+    window.addEventListener("hashchange", async () => {
+      if (location.hash.startsWith("#r=")) {
+        await loadReportFromHash();
+      }
+    });
+
+    ["company","ref","datetime","inspector","notes"].forEach(id=>document.getElementById(id).addEventListener("input",()=>{updateCard();save();}));
+    loadReportFromHash().then(found => { if (!found) { load(); } renderEditors(); updateCard(); });
   </script>
 </body>
 </html>
