@@ -32,7 +32,22 @@
         const bin = atob(b64);
         const bytes = new Uint8Array(bin.length);
         for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-        return JSON.parse(new TextDecoder("utf-8").decode(bytes));
+        const raw = JSON.parse(new TextDecoder("utf-8").decode(bytes));
+        const normLines = (raw.l || raw.lines || []).map(x => Array.isArray(x)
+          ? { line: x[0] || "", status: x[1] === "1" ? "ACTIVE" : "DESACTIVE", observation: x[2] || "" }
+          : x
+        );
+        return {
+          company: raw.c || raw.company || "SARL - PLASTIQUE- ELGHALLA",
+          ref: raw.r || raw.ref || "",
+          datetime: raw.d || raw.datetime || "",
+          inspector: raw.i || raw.inspector || "R.Belguidoum",
+          lines: normLines,
+          faults: raw.f || raw.faults || [],
+          tasks: raw.t || raw.tasks || [],
+          parts: raw.p || raw.parts || [],
+          notes: raw.n || raw.notes || "-"
+        };
       } catch (e) { return null; }
     }
     const d = decodeReport();
@@ -40,29 +55,29 @@
     if (!d) {
       app.innerHTML = "<div class='header'><h1>تعذر قراءة التقرير من الرابط</h1></div>";
     } else {
-      const sig = `Inspecteur de maintenance : ${d.inspector || "R.Belguidoum"}`;
-      const linesHtml = (d.lines || []).map(l => {
+      const sig = `Inspecteur de maintenance : ${d.inspector}`;
+      const linesHtml = d.lines.map(l => {
         const act = String(l.status || "").toUpperCase() === "ACTIVE";
         return `<tr><td>${l.line || ""}</td><td class="${act ? "active" : "desactive"}">${act ? "ACTIVE" : "DESACTIVE"}</td><td>${l.observation || "-"}</td></tr>`;
       }).join("");
-      const faultsHtml = (d.faults || []).length ? d.faults.map(f =>
+      const faultsHtml = d.faults.length ? d.faults.map(f =>
         `<tr><td>${f.ligne || ""}</td><td>${f.panne || ""}</td><td>${f.action || ""}</td><td>${f.status || "تم الانتهاء"}</td></tr>`
       ).join("") : `<tr><td colspan="4">لا توجد أعطال</td></tr>`;
-      const tasksHtml = (d.tasks || []).length ? d.tasks.map(t =>
+      const tasksHtml = d.tasks.length ? d.tasks.map(t =>
         `<tr><td>${t.task || ""}</td><td>${t.done || ""}</td></tr>`
       ).join("") : `<tr><td colspan="2">لا توجد مهام إضافية</td></tr>`;
-      const partsHtml = (d.parts || []).length ? d.parts.map(p =>
+      const partsHtml = d.parts.length ? d.parts.map(p =>
         `<tr><td>${p.name || ""}</td><td>${p.specs || ""}</td><td>${p.qty || ""}</td></tr>`
       ).join("") : `<tr><td colspan="3">لا توجد قطع غيار</td></tr>`;
       app.innerHTML = `
-        <div class="header"><h1>${d.company || "SARL - PLASTIQUE- ELGHALLA"}</h1><div class="meta">REF: ${d.ref || ""} | ${d.datetime || ""}</div></div>
+        <div class="header"><h1>${d.company}</h1><div class="meta">REF: ${d.ref} | ${d.datetime}</div></div>
         <div class="sig-box">${sig}</div>
         <div class="section">
           <h2>حالة الخطوط</h2><table><thead><tr><th>الخط</th><th>الحالة</th><th>الملاحظة</th></tr></thead><tbody>${linesHtml}</tbody></table>
           <h2>قسم الأعطال</h2><table><thead><tr><th>الخط</th><th>العطل</th><th>الإجراء المنفذ</th><th>الحالة النهائية</th></tr></thead><tbody>${faultsHtml}</tbody></table>
           <h2>المهام غير المرتبطة بالأعطال</h2><table><thead><tr><th>المهمة</th><th>ما تم إنجازه</th></tr></thead><tbody>${tasksHtml}</tbody></table>
           <h2>جدول قطع الغيار المطلوبة</h2><table><thead><tr><th>الاسم</th><th>المواصفات التقنية</th><th>الكمية</th></tr></thead><tbody>${partsHtml}</tbody></table>
-          <h2>ملاحظات</h2><table><tbody><tr><td>${d.notes || "-"}</td></tr></tbody></table>
+          <h2>ملاحظات</h2><table><tbody><tr><td>${d.notes}</td></tr></tbody></table>
           <div class="sig-box">${sig}</div>
         </div>`;
     }
