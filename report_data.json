@@ -1,0 +1,39 @@
+{
+  "company": "SARL - PLASTIQUE- ELGHALLA",
+  "viewer_url": "https://belguidoumlazhar28-commits.github.io/ELGHALLA/",
+  "ref": "GHL-261130-01",
+  "datetime": "30/11/2026 08:15",
+  "inspector": "R.Belguidoum",
+  "lines": [
+    { "line": "1", "status": "ACTIVE", "observation": "" },
+    { "line": "2", "status": "ACTIVE", "observation": "" },
+    { "line": "3", "status": "ACTIVE", "observation": "" },
+    { "line": "4", "status": "ACTIVE", "observation": "" },
+    { "line": "5", "status": "DESACTIVE", "observation": "Stop on wooden triangles path" },
+    { "line": "Granulé", "status": "ACTIVE", "observation": "" },
+    { "line": "Mondra", "status": "ACTIVE", "observation": "" },
+    { "line": "Fil", "status": "ACTIVE", "observation": "" }
+  ],
+  "faults": [
+    {
+      "ligne": "5",
+      "panne": "توقف على مسار المثلثات الخشبية",
+      "action": "ضبط مفتاح النهاية على مسار تحرك المثلثات واختبار التشغيل",
+      "status": "تم الانتهاء"
+    }
+  ],
+  "tasks": [
+    {
+      "task": "فحص التغذية والتوصيلات الكهربائية",
+      "done": "تم الانتهاء"
+    }
+  ],
+  "parts": [
+    {
+      "name": "Limit Switch",
+      "specs": "24VDC / IP67",
+      "qty": "02"
+    }
+  ],
+  "notes": "التشغيل مستقر بعد المعاينة الصباحية."
+}
