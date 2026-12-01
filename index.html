@@ -286,14 +286,12 @@
         parts,
         notes: document.getElementById("notes").value.trim()
       };
-      const id = `${Date.now()}-${Math.random().toString(36).slice(2,8)}`;
-      const encoded = await encodePayload(payload);
       const base = location.href.split("#")[0].split("?")[0];
-      const qrData = `${base}#r=${id}.${encoded}`;
+      const qrData = `${base}#ref=${encodeURIComponent(payload.ref)}`;
       const qrContainer = document.getElementById("qrCanvas");
       qrContainer.innerHTML = "";
       if (showBox) document.getElementById("qrBox").style.display = "block";
-      new QRCode(qrContainer, {text: qrData, width:260, height:260, correctLevel: QRCode.CorrectLevel.M});
+      new QRCode(qrContainer, {text: qrData, width:300, height:300, correctLevel: QRCode.CorrectLevel.M});
       setTimeout(() => {
         const qrCanvas = qrContainer.querySelector("canvas");
         const qrImage = qrCanvas || qrContainer.querySelector("img");
@@ -310,6 +308,31 @@
     }
 
     async function loadReportFromHash(){
+      const refMatch = (location.hash || "").match(/^#ref=(.+)$/);
+      if (refMatch) {
+        try {
+          const response = await fetch(`report_data.json?_=${Date.now()}`, {cache:"no-store"});
+          if (!response.ok) throw new Error("report_data.json unavailable");
+          const payload = await response.json();
+          reportLines = payload.lines || [];
+          faults = payload.faults || [];
+          tasks = payload.tasks || [];
+          parts = payload.parts || [];
+          document.getElementById("company").value = payload.company || "";
+          document.getElementById("ref").value = payload.ref || decodeURIComponent(refMatch[1]);
+          document.getElementById("datetime").value = payload.datetime || "";
+          document.getElementById("inspector").value = payload.inspector || "R.Belguidoum";
+          document.getElementById("notes").value = payload.notes || "";
+          document.body.classList.add("read-only");
+          renderEditors();
+          updateCard(false);
+          return true;
+        } catch(e){
+          alert("تعذر تحميل بيانات التقرير. تأكد من نشر report_data.json بجانب الصفحة.");
+          return false;
+        }
+      }
+
       const match = (location.hash || "").match(/^#r=[^.]+\.(.+)$/);
       if (!match) return false;
       try {
@@ -334,7 +357,7 @@
     }
 
     window.addEventListener("hashchange", async () => {
-      if (location.hash.startsWith("#r=")) {
+      if (location.hash.startsWith("#ref=") || location.hash.startsWith("#r=")) {
         await loadReportFromHash();
       }
     });
