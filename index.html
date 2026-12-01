@@ -287,7 +287,9 @@
         notes: document.getElementById("notes").value.trim()
       };
       const base = location.href.split("#")[0].split("?")[0];
-      const qrData = `${base}#ref=${encodeURIComponent(payload.ref)}`;
+      const encoded = await encodePayload(payload);
+      const id = `${Date.now()}-${Math.random().toString(36).slice(2,8)}`;
+      const qrData = `${base}#r=${id}.${encoded}`;
       const qrContainer = document.getElementById("qrCanvas");
       qrContainer.innerHTML = "";
       if (showBox) document.getElementById("qrBox").style.display = "block";
