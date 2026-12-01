@@ -64,10 +64,12 @@ def build_qr_link(data: dict) -> str:
         if not base.endswith("/"):
             base += "/"
 
-        raw = json.dumps(data, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        payload = dict(data)
+        payload["report_id"] = f"R-{int(time.time())}-{os.urandom(3).hex().upper()}"
+        raw = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
         compressed = gzip.compress(raw, compresslevel=9, mtime=0)
         encoded = base64.urlsafe_b64encode(compressed).decode("ascii").rstrip("=")
-        report_id = f"{int(time.time())}-{os.urandom(3).hex()}"
+        report_id = payload["report_id"]
         return f"{base}#r={report_id}.z{encoded}"
 
     ref = str(data.get("ref", "")).strip()

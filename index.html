@@ -276,6 +276,7 @@
     async function generateQR(showBox = true){
       updateCard();
       const payload = {
+        report_id: `R-${Date.now()}-${Math.random().toString(36).slice(2,8)}`,
         company: document.getElementById("company").value.trim(),
         ref: document.getElementById("ref").value.trim(),
         datetime: document.getElementById("datetime").value.trim(),
@@ -288,8 +289,7 @@
       };
       const base = location.href.split("#")[0].split("?")[0];
       const encoded = await encodePayload(payload);
-      const id = `${Date.now()}-${Math.random().toString(36).slice(2,8)}`;
-      const qrData = `${base}#r=${id}.${encoded}`;
+      const qrData = `${base}#r=${encodeURIComponent(payload.report_id)}.${encoded}`;
       const qrContainer = document.getElementById("qrCanvas");
       qrContainer.innerHTML = "";
       if (showBox) document.getElementById("qrBox").style.display = "block";
@@ -312,33 +312,17 @@
     async function loadReportFromHash(){
       const refMatch = (location.hash || "").match(/^#ref=(.+)$/);
       if (refMatch) {
-        try {
-          const response = await fetch(`report_data.json?_=${Date.now()}`, {cache:"no-store"});
-          if (!response.ok) throw new Error("report_data.json unavailable");
-          const payload = await response.json();
-          reportLines = payload.lines || [];
-          faults = payload.faults || [];
-          tasks = payload.tasks || [];
-          parts = payload.parts || [];
-          document.getElementById("company").value = payload.company || "";
-          document.getElementById("ref").value = payload.ref || decodeURIComponent(refMatch[1]);
-          document.getElementById("datetime").value = payload.datetime || "";
-          document.getElementById("inspector").value = payload.inspector || "R.Belguidoum";
-          document.getElementById("notes").value = payload.notes || "";
-          document.body.classList.add("read-only");
-          renderEditors();
-          updateCard(false);
-          return true;
-        } catch(e){
-          alert("تعذر تحميل بيانات التقرير. تأكد من نشر report_data.json بجانب الصفحة.");
-          return false;
-        }
+        alert("هذا الرابط قديم ولا يحتوي بيانات تقرير محددة. انشئ QR جديدًا للتقرير الحالي.");
+        return false;
       }
 
-      const match = (location.hash || "").match(/^#r=[^.]+\.(.+)$/);
+      const match = (location.hash || "").match(/^#r=([^\.]+)\.(.+)$/);
       if (!match) return false;
       try {
-        const payload = await decodePayload(match[1]);
+        const payload = await decodePayload(match[2]);
+        if (!payload.report_id || payload.report_id !== decodeURIComponent(match[1])) {
+          throw new Error("QR report identity mismatch");
+        }
         reportLines = payload.lines || [];
         faults = payload.faults || [];
         tasks = payload.tasks || [];
