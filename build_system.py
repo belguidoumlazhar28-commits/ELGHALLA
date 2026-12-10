@@ -80,10 +80,26 @@ def build_qr_link(data: dict) -> str:
 def generate_card(data: dict, output_file: str = "elghalla_am_card.png", logo_file: str = "logo_elghalla.png"):
     width = 1200
     rows_n = len(data["lines"])
-    height = 425 + rows_n * 56 + 140
+
+    qr_link = build_qr_link(data)
+    qr_obj = qrcode.QRCode(
+        version=None,
+        error_correction=qrcode.constants.ERROR_CORRECT_M,
+        box_size=4,
+        border=4,
+    )
+    qr_obj.add_data(qr_link)
+    qr_obj.make(fit=True)
+    qr_img = qr_obj.make_image(fill_color="black", back_color="white").convert("RGB")
 
     company_name = data.get("company", "SARL - PLASTIQUE- ELGHALLA")
     inspector_sig = f"Technicien maintenance : {data.get('inspector', 'R.Belguidoum')}"
+    qr_y = 162
+    table_y = max(445, qr_y + qr_img.height + 23)
+    height = max(
+        425 + rows_n * 56 + 140,
+        table_y + 48 + rows_n * 54 + 24 + 60,
+    )
 
     bg_outer = (226, 232, 240)
     card_bg = (248, 250, 252)
@@ -124,22 +140,9 @@ def generate_card(data: dict, output_file: str = "elghalla_am_card.png", logo_fi
     draw.text((text_x, 40), f"{company_name} — MORNING INSPECTION", font=f_title, fill=(255, 255, 255))
     draw.text((text_x, 88), f"REF: {data.get('ref', '')}   |   {data.get('datetime', '')}", font=f_meta, fill=(203, 213, 225))
 
-    qr_link = build_qr_link(data)
-    qr_obj = qrcode.QRCode(
-        version=None,
-        error_correction=qrcode.constants.ERROR_CORRECT_M,
-        box_size=10,
-        border=4,
-    )
-    qr_obj.add_data(qr_link)
-    qr_obj.make(fit=True)
-    qr_img = qr_obj.make_image(fill_color="black", back_color="white").convert("RGB")
-    qr_img = qr_img.resize((260, 260), Image.Resampling.NEAREST)
-
-    qr_x = width - 295
-    qr_y = 162
+    qr_x = width - qr_img.width - 35
     draw.rounded_rectangle(
-        [qr_x - 8, qr_y - 8, qr_x + 268, qr_y + 268],
+        [qr_x - 8, qr_y - 8, qr_x + qr_img.width + 8, qr_y + qr_img.height + 8],
         radius=10,
         fill=(255, 255, 255),
         outline=border_col,
@@ -151,7 +154,7 @@ def generate_card(data: dict, output_file: str = "elghalla_am_card.png", logo_fi
     draw.text((70, 190), inspector_sig, font=f_sig, fill=navy_header)
     draw.text((52, 256), "SCAN QR TO OPEN FULL ARABIC REPORT IN BROWSER", font=f_meta, fill=text_sub)
 
-    ty = 445
+    ty = table_y
     draw.rectangle([52, ty, width - 52, ty + 48], fill=slate_th)
     draw.text((75, ty + 12), "LINE", font=f_th, fill=(255, 255, 255))
     draw.text((310, ty + 12), "STATUS", font=f_th, fill=(255, 255, 255))

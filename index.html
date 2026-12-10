@@ -60,8 +60,8 @@
     .bottom-sign { margin-top:16px; }
     .empty { color:#64748b; text-align:center; }
     .qr-box { display:none; margin-top:14px; border:1px solid rgba(255,255,255,.16); border-radius:14px; padding:14px; text-align:center; background:rgba(255,255,255,.08); }
-    .qr-box div { max-width:260px; height:auto !important; }
-    .qr-box canvas,.qr-box img { margin:auto; border-radius:8px; }
+    .qr-box div { max-width:100%; height:auto !important; }
+    .qr-box canvas,.qr-box img { max-width:100%; height:auto !important; margin:auto; border-radius:8px; }
     .read-only .editor { display:none; }
     .read-only .app { display:block; }
     .read-only .preview-wrap { min-height:100vh; }
@@ -195,7 +195,7 @@
 
         const qrUrl = qrImage.tagName === "CANVAS" ? qrImage.toDataURL("image/png") : qrImage.src;
         const compact = document.createElement("div");
-        compact.style.cssText = "position:relative;width:900px;height:520px;background:#f8fafc;color:#102a43;font-family:'Segoe UI',Tahoma,Arial,sans-serif;direction:rtl;border:1px solid #d5dee9;border-radius:22px;overflow:hidden;box-shadow:0 20px 55px rgba(15,41,82,.16)";
+        compact.style.cssText = "position:relative;width:1000px;height:680px;background:#f8fafc;color:#102a43;font-family:'Segoe UI',Tahoma,Arial,sans-serif;direction:rtl;border:1px solid #d5dee9;border-radius:22px;overflow:hidden;box-shadow:0 20px 55px rgba(15,41,82,.16)";
         compact.innerHTML = `
           <div style="position:absolute;inset:0 0 auto 0;height:150px;background:linear-gradient(135deg,#102a43 0%,#173f67 100%)">
             <div style="position:absolute;top:30px;right:38px;width:6px;height:90px;border-radius:20px;background:#38bdf8"></div>
@@ -204,16 +204,16 @@
               <div style="margin-top:10px;font-size:17px;color:#cbd5e1">REF: ${esc(document.getElementById("ref").value.trim())} &nbsp; | &nbsp; ${esc(document.getElementById("datetime").value.trim())}</div>
             </div>
           </div>
-          <div style="position:absolute;right:38px;top:190px;width:430px">
+          <div style="position:absolute;right:38px;top:190px;width:410px">
             <div style="font-size:14px;font-weight:800;color:#64748b;margin-bottom:10px;text-align:right">المسؤول</div>
             <div style="direction:ltr;text-align:left;background:#fff;border:1.5px solid #173f67;border-radius:14px;padding:17px 18px;color:#102a43;font-size:21px;font-weight:800;box-shadow:0 10px 24px rgba(15,41,82,.08)">Technicien maintenance : ${esc(document.getElementById("inspector").value.trim())}</div>
             <div style="margin-top:26px;padding:15px 18px;border-right:4px solid #38bdf8;background:#eef5fa;border-radius:10px;text-align:right;color:#475569;font-size:17px;font-weight:700">امسح رمز QR لفتح التقرير الكامل</div>
           </div>
-          <div style="position:absolute;left:38px;top:176px;width:330px;height:330px;border-radius:18px;background:#fff;border:1px solid #dbe3ec;padding:17px;box-shadow:0 14px 34px rgba(15,41,82,.12)">
-            <img src="${qrUrl}" style="display:block;width:296px;height:296px;object-fit:contain" />
+          <div style="position:absolute;left:24px;top:165px;width:500px;height:500px;border-radius:18px;background:#fff;border:1px solid #dbe3ec;padding:16px;box-shadow:0 14px 34px rgba(15,41,82,.12)">
+            <img src="${qrUrl}" style="display:block;width:468px;height:468px;object-fit:contain" />
           </div>`;
         document.body.appendChild(compact);
-        const canvas = await html2canvas(compact,{scale:2,useCORS:true,backgroundColor:"#f8fafc",width:900,height:520,windowWidth:940,windowHeight:560});
+        const canvas = await html2canvas(compact,{scale:2,useCORS:true,backgroundColor:"#f8fafc",width:1000,height:680,windowWidth:1040,windowHeight:720});
         compact.remove();
         saveImageUrl(canvas.toDataURL("image/png",1),`ELGHALLA_${ref.value||"rapport"}.png`);
       } catch(error) {
@@ -293,7 +293,7 @@
       const qrContainer = document.getElementById("qrCanvas");
       qrContainer.innerHTML = "";
       if (showBox) document.getElementById("qrBox").style.display = "block";
-      new QRCode(qrContainer, {text: qrData, width:300, height:300, correctLevel: QRCode.CorrectLevel.M});
+      new QRCode(qrContainer, {text: qrData, width:468, height:468, correctLevel: QRCode.CorrectLevel.M});
       setTimeout(() => {
         const qrCanvas = qrContainer.querySelector("canvas");
         const qrImage = qrCanvas || qrContainer.querySelector("img");
