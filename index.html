@@ -62,6 +62,7 @@
     .qr-box { display:none; margin-top:14px; border:1px solid rgba(255,255,255,.16); border-radius:14px; padding:14px; text-align:center; background:rgba(255,255,255,.08); }
     .qr-box div { max-width:100%; height:auto !important; }
     .qr-box canvas,.qr-box img { max-width:100%; height:auto !important; margin:auto; border-radius:8px; }
+    #qrCanvas { display:inline-block; padding:24px; background:#fff; border-radius:8px; line-height:0; }
     .read-only .editor { display:none; }
     .read-only .app { display:block; }
     .read-only .preview-wrap { min-height:100vh; }
@@ -110,7 +111,7 @@
         <button class="download" type="button" onclick="downloadImage()">تحميل البطاقة PNG</button>
         <button type="button" style="background:#7c3aed;color:#fff" onclick="generateQR()">توليد QR Code</button>
       </div>
-      <div class="qr-box" id="qrBox"><div id="qrCanvas"></div><div id="qrLink" style="font-size:12px;margin-top:8px;overflow-wrap:anywhere"></div></div>
+      <div class="qr-box" id="qrBox"><div id="qrCanvas"></div><div id="qrInfo" style="font-size:12px;margin-top:8px"></div><div id="qrLink" style="font-size:12px;margin-top:8px;overflow-wrap:anywhere"></div></div>
     </aside>
 
     <main class="preview-wrap"><article class="card" id="reportCard"></article></main>
@@ -126,6 +127,7 @@
     let faults = [{ligne:"5",panne:"توقف على مسار المثلثات الخشبية",action:"ضبط مفتاح النهاية على مسار تحرك المثلثات واختبار التشغيل",status:"تم الانتهاء"}];
     let tasks = [{task:"فحص التغذية والتوصيلات الكهربائية",done:"تم الانتهاء"}];
     let parts = [{name:"Limit Switch",specs:"24VDC / IP67",qty:"02"}];
+    let qrSummaryOnly = false;
 
     const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
 
@@ -163,9 +165,9 @@
       const inspector=document.getElementById("inspector").value.trim();
       const sig=`Technicien maintenance : ${inspector}`;
       const linesHtml=reportLines.map(x=>`<tr><td>${esc(x.line||"-")}</td><td class="${x.status=== "ACTIVE"?"active":"desactive"}">${esc(x.status)}</td><td>${esc(x.observation||"-")}</td></tr>`).join("");
-      const faultsHtml=faults.length?faults.map(x=>`<tr><td>${esc(x.ligne||"-")}</td><td>${esc(x.panne||"-")}</td><td>${esc(x.action||"-")}</td><td>${esc(x.status||"-")}</td></tr>`).join(""):`<tr><td colspan="4" class="empty">لا توجد أعطال</td></tr>`;
-      const tasksHtml=tasks.length?tasks.map(x=>`<tr><td>${esc(x.task||"-")}</td><td>${esc(x.done||"-")}</td></tr>`).join(""):`<tr><td colspan="2" class="empty">لا توجد مهام إضافية</td></tr>`;
-      const partsHtml=parts.length?parts.map(x=>`<tr><td>${esc(x.name||"-")}</td><td>${esc(x.specs||"-")}</td><td>${esc(x.qty||"-")}</td></tr>`).join(""):`<tr><td colspan="3" class="empty">لا توجد قطع غيار</td></tr>`;
+      const faultsHtml=qrSummaryOnly?`<tr><td colspan="4" class="empty">تفاصيل هذا القسم غير مضمنة في QR المختصر</td></tr>`:faults.length?faults.map(x=>`<tr><td>${esc(x.ligne||"-")}</td><td>${esc(x.panne||"-")}</td><td>${esc(x.action||"-")}</td><td>${esc(x.status||"-")}</td></tr>`).join(""):`<tr><td colspan="4" class="empty">لا توجد أعطال</td></tr>`;
+      const tasksHtml=qrSummaryOnly?`<tr><td colspan="2" class="empty">تفاصيل هذا القسم غير مضمنة في QR المختصر</td></tr>`:tasks.length?tasks.map(x=>`<tr><td>${esc(x.task||"-")}</td><td>${esc(x.done||"-")}</td></tr>`).join(""):`<tr><td colspan="2" class="empty">لا توجد مهام إضافية</td></tr>`;
+      const partsHtml=qrSummaryOnly?`<tr><td colspan="3" class="empty">تفاصيل هذا القسم غير مضمنة في QR المختصر</td></tr>`:parts.length?parts.map(x=>`<tr><td>${esc(x.name||"-")}</td><td>${esc(x.specs||"-")}</td><td>${esc(x.qty||"-")}</td></tr>`).join(""):`<tr><td colspan="3" class="empty">لا توجد قطع غيار</td></tr>`;
       document.getElementById("reportCard").innerHTML=`
         <header class="card-header"><h2>${esc(company)}</h2><div class="card-meta">REF: ${esc(ref)} &nbsp; | &nbsp; ${esc(datetime)}</div></header>
         <div class="card-body"><div class="sig">${esc(sig)}</div>
@@ -173,7 +175,7 @@
           <div class="section-title">قسم الأعطال</div><table><colgroup><col style="width:12%"><col style="width:29%"><col style="width:39%"><col style="width:20%"></colgroup><thead><tr><th>الخط</th><th>العطل</th><th>الإجراء المنفذ</th><th>الحالة النهائية</th></tr></thead><tbody>${faultsHtml}</tbody></table>
           <div class="section-title">المهام غير المرتبطة بالأعطال</div><table><colgroup><col style="width:55%"><col style="width:45%"></colgroup><thead><tr><th>المهمة</th><th>ما تم إنجازه</th></tr></thead><tbody>${tasksHtml}</tbody></table>
           <div class="section-title">جدول قطع الغيار المطلوبة</div><table><colgroup><col style="width:30%"><col style="width:50%"><col style="width:20%"></colgroup><thead><tr><th>الاسم</th><th>المواصفات التقنية</th><th>الكمية</th></tr></thead><tbody>${partsHtml}</tbody></table>
-          <div class="section-title">ملاحظات</div><table><tbody><tr><td>${esc(document.getElementById("notes").value.trim()||"-")}</td></tr></tbody></table>
+          <div class="section-title">ملاحظات</div><table><tbody><tr><td>${qrSummaryOnly?"تفاصيل هذا القسم غير مضمنة في QR المختصر":esc(document.getElementById("notes").value.trim()||"-")}</td></tr></tbody></table>
           <div class="sig bottom-sign">${esc(sig)}</div>
         </div>`;
       if (persist) save();
@@ -193,7 +195,8 @@
         const qrImage = document.querySelector("#qrCanvas canvas") || document.querySelector("#qrCanvas img");
         if (!qrImage) throw new Error("QR unavailable");
 
-        const qrUrl = qrImage.tagName === "CANVAS" ? qrImage.toDataURL("image/png") : qrImage.src;
+        const qrUrl = getPaddedQRDataUrl();
+        if (!qrUrl) throw new Error("QR unavailable");
         const compact = document.createElement("div");
         compact.style.cssText = "position:relative;width:1000px;height:680px;background:#f8fafc;color:#102a43;font-family:'Segoe UI',Tahoma,Arial,sans-serif;direction:rtl;border:1px solid #d5dee9;border-radius:22px;overflow:hidden;box-shadow:0 20px 55px rgba(15,41,82,.16)";
         compact.innerHTML = `
@@ -207,7 +210,7 @@
           <div style="position:absolute;right:38px;top:190px;width:410px">
             <div style="font-size:14px;font-weight:800;color:#64748b;margin-bottom:10px;text-align:right">المسؤول</div>
             <div style="direction:ltr;text-align:left;background:#fff;border:1.5px solid #173f67;border-radius:14px;padding:17px 18px;color:#102a43;font-size:21px;font-weight:800;box-shadow:0 10px 24px rgba(15,41,82,.08)">Technicien maintenance : ${esc(document.getElementById("inspector").value.trim())}</div>
-            <div style="margin-top:26px;padding:15px 18px;border-right:4px solid #38bdf8;background:#eef5fa;border-radius:10px;text-align:right;color:#475569;font-size:17px;font-weight:700">امسح رمز QR لفتح التقرير الكامل</div>
+            <div style="margin-top:26px;padding:15px 18px;border-right:4px solid #38bdf8;background:#eef5fa;border-radius:10px;text-align:right;color:#475569;font-size:17px;font-weight:700">امسح رمز QR لفتح التقرير المختصر</div>
           </div>
           <div style="position:absolute;left:24px;top:165px;width:500px;height:500px;border-radius:18px;background:#fff;border:1px solid #dbe3ec;padding:16px;box-shadow:0 14px 34px rgba(15,41,82,.12)">
             <img src="${qrUrl}" style="display:block;width:468px;height:468px;object-fit:contain" />
@@ -245,8 +248,38 @@
         }
       }
     }
+
+    function getPaddedQRDataUrl() {
+      const qrImage = document.querySelector("#qrCanvas canvas") || document.querySelector("#qrCanvas img");
+      if (!qrImage) return "";
+      const paddedQR = document.createElement("canvas");
+      paddedQR.width = paddedQR.height = 468;
+      const context = paddedQR.getContext("2d");
+      context.fillStyle = "#fff";
+      context.fillRect(0, 0, paddedQR.width, paddedQR.height);
+      context.drawImage(qrImage, 24, 24, 420, 420);
+      return paddedQR.toDataURL("image/png");
+    }
+    function packPayload(payload) {
+      return [
+        1, payload.company, payload.ref, payload.datetime, payload.inspector,
+        payload.lines.map(x => [x.line, x.status === "ACTIVE" ? 1 : 0])
+      ];
+    }
+
+    function unpackPayload(packed) {
+      if (!Array.isArray(packed) || packed[0] !== 1 || packed.length !== 6 || !Array.isArray(packed[5])) {
+        throw new Error("Unsupported QR payload");
+      }
+      return {
+        company: packed[1], ref: packed[2], datetime: packed[3], inspector: packed[4],
+        lines: packed[5].map(x => ({line:x[0], status:x[1] ? "ACTIVE" : "DESACTIVE", observation:""})),
+        faults: [], tasks: [], parts: [], notes: ""
+      };
+    }
+
     async function encodePayload(obj) {
-      const raw = new TextEncoder().encode(JSON.stringify(obj));
+      const raw = new TextEncoder().encode(JSON.stringify(packPayload(obj)));
       let compressed = raw;
       let prefix = "";
       if (window.CompressionStream) {
@@ -270,37 +303,36 @@
         const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
         bytes = new Uint8Array(await new Response(stream).arrayBuffer());
       }
-      return JSON.parse(new TextDecoder("utf-8").decode(bytes));
+      const payload = JSON.parse(new TextDecoder("utf-8").decode(bytes));
+      return Array.isArray(payload) ? unpackPayload(payload) : payload;
     }
 
     async function generateQR(showBox = true){
       updateCard();
       const payload = {
-        report_id: `R-${Date.now()}-${Math.random().toString(36).slice(2,8)}`,
         company: document.getElementById("company").value.trim(),
         ref: document.getElementById("ref").value.trim(),
         datetime: document.getElementById("datetime").value.trim(),
         inspector: document.getElementById("inspector").value.trim(),
-        lines: reportLines,
-        faults,
-        tasks,
-        parts,
-        notes: document.getElementById("notes").value.trim()
+        lines: reportLines.map(x => ({line:x.line, status:x.status}))
       };
       const base = location.href.split("#")[0].split("?")[0];
       const encoded = await encodePayload(payload);
-      const qrData = `${base}#r=${encodeURIComponent(payload.report_id)}.${encoded}`;
+      const qrData = `${base}#d=${encoded}`;
       const qrContainer = document.getElementById("qrCanvas");
       qrContainer.innerHTML = "";
-      if (showBox) document.getElementById("qrBox").style.display = "block";
-      new QRCode(qrContainer, {text: qrData, width:468, height:468, correctLevel: QRCode.CorrectLevel.M});
+      if (showBox) {
+        document.getElementById("qrBox").style.display = "block";
+        const qrInfo = document.getElementById("qrInfo");
+        qrInfo.textContent = location.protocol === "file:"
+          ? "الصفحة مفتوحة كملف محلي؛ ارفعها إلى رابط ويب ليتمكن الهاتف من فتح QR."
+          : "QR مختصر: المرجع والتاريخ والمفتش وحالة الخطوط فقط.";
+        qrInfo.style.color = location.protocol === "file:" ? "#fecaca" : "#dbeafe";
+      }
+      new QRCode(qrContainer, {text: qrData, width:420, height:420, correctLevel: QRCode.CorrectLevel.L});
       setTimeout(() => {
-        const qrCanvas = qrContainer.querySelector("canvas");
-        const qrImage = qrCanvas || qrContainer.querySelector("img");
-        if (!qrImage) return;
-        let downloadUrl = qrImage.tagName === "CANVAS"
-          ? qrImage.toDataURL("image/png")
-          : qrImage.src;
+        const downloadUrl = getPaddedQRDataUrl();
+        if (!downloadUrl) return;
         if (downloadUrl && showBox) {
           document.getElementById("qrLink").innerHTML = `<button type="button" style="background:#7c3aed;color:#fff;width:100%" onclick="saveImageUrl('${downloadUrl}','QR_ELGHALLA_${payload.ref || "rapport"}.png')">تحميل QR PNG</button>`;
         } else if (showBox) {
@@ -316,11 +348,12 @@
         return false;
       }
 
-      const match = (location.hash || "").match(/^#r=([^\.]+)\.(.+)$/);
-      if (!match) return false;
+      const compactMatch = (location.hash || "").match(/^#d=(.+)$/);
+      const legacyMatch = (location.hash || "").match(/^#r=([^\.]+)\.(.+)$/);
+      if (!compactMatch && !legacyMatch) return false;
       try {
-        const payload = await decodePayload(match[2]);
-        if (!payload.report_id || payload.report_id !== decodeURIComponent(match[1])) {
+        const payload = await decodePayload(compactMatch ? compactMatch[1] : legacyMatch[2]);
+        if (legacyMatch && (!payload.report_id || payload.report_id !== decodeURIComponent(legacyMatch[1]))) {
           throw new Error("QR report identity mismatch");
         }
         reportLines = payload.lines || [];
@@ -332,6 +365,7 @@
         document.getElementById("datetime").value = payload.datetime || "";
         document.getElementById("inspector").value = payload.inspector || "R.Belguidoum";
         document.getElementById("notes").value = payload.notes || "";
+        qrSummaryOnly = Boolean(compactMatch);
         document.body.classList.add("read-only");
         renderEditors();
         updateCard(false);
@@ -343,8 +377,18 @@
     }
 
     window.addEventListener("hashchange", async () => {
-      if (location.hash.startsWith("#ref=") || location.hash.startsWith("#r=")) {
-        await loadReportFromHash();
+      if (location.hash.startsWith("#ref=") || location.hash.startsWith("#r=") || location.hash.startsWith("#d=")) {
+        const found = await loadReportFromHash();
+        if (!found) {
+          document.body.classList.remove("read-only");
+          qrSummaryOnly = false;
+        }
+      } else {
+        document.body.classList.remove("read-only");
+        qrSummaryOnly = false;
+        load();
+        renderEditors();
+        updateCard();
       }
     });
 
