@@ -210,7 +210,7 @@
           <div style="position:absolute;right:38px;top:190px;width:410px">
             <div style="font-size:14px;font-weight:800;color:#64748b;margin-bottom:10px;text-align:right">المسؤول</div>
             <div style="direction:ltr;text-align:left;background:#fff;border:1.5px solid #173f67;border-radius:14px;padding:17px 18px;color:#102a43;font-size:21px;font-weight:800;box-shadow:0 10px 24px rgba(15,41,82,.08)">Technicien maintenance : ${esc(document.getElementById("inspector").value.trim())}</div>
-            <div style="margin-top:26px;padding:15px 18px;border-right:4px solid #38bdf8;background:#eef5fa;border-radius:10px;text-align:right;color:#475569;font-size:17px;font-weight:700">امسح رمز QR لفتح التقرير المختصر</div>
+            <div style="margin-top:26px;padding:15px 18px;border-right:4px solid #38bdf8;background:#eef5fa;border-radius:10px;text-align:right;color:#475569;font-size:17px;font-weight:700">امسح رمز QR لفتح التقرير الكامل</div>
           </div>
           <div style="position:absolute;left:24px;top:165px;width:500px;height:500px;border-radius:18px;background:#fff;border:1px solid #dbe3ec;padding:16px;box-shadow:0 14px 34px rgba(15,41,82,.12)">
             <img src="${qrUrl}" style="display:block;width:468px;height:468px;object-fit:contain" />
@@ -262,19 +262,37 @@
     }
     function packPayload(payload) {
       return [
-        1, payload.company, payload.ref, payload.datetime, payload.inspector,
-        payload.lines.map(x => [x.line, x.status === "ACTIVE" ? 1 : 0])
+        2, payload.company, payload.ref, payload.datetime, payload.inspector,
+        payload.lines.map(x => [x.line, x.status === "ACTIVE" ? 1 : 0, x.observation]),
+        payload.faults.map(x => [x.ligne, x.panne, x.action, x.status]),
+        payload.tasks.map(x => [x.task, x.done]),
+        payload.parts.map(x => [x.name, x.specs, x.qty]),
+        payload.notes
       ];
     }
 
     function unpackPayload(packed) {
-      if (!Array.isArray(packed) || packed[0] !== 1 || packed.length !== 6 || !Array.isArray(packed[5])) {
+      if (!Array.isArray(packed) || !Array.isArray(packed[5])) {
+        throw new Error("Unsupported QR payload");
+      }
+      if (packed[0] === 1 && packed.length === 6) {
+        return {
+          company: packed[1], ref: packed[2], datetime: packed[3], inspector: packed[4],
+          lines: packed[5].map(x => ({line:x[0], status:x[1] ? "ACTIVE" : "DESACTIVE", observation:""})),
+          faults: [], tasks: [], parts: [], notes: "", qrSummaryOnly: true
+        };
+      }
+      if (packed[0] !== 2 || packed.length !== 10 ||
+          !Array.isArray(packed[6]) || !Array.isArray(packed[7]) || !Array.isArray(packed[8])) {
         throw new Error("Unsupported QR payload");
       }
       return {
         company: packed[1], ref: packed[2], datetime: packed[3], inspector: packed[4],
-        lines: packed[5].map(x => ({line:x[0], status:x[1] ? "ACTIVE" : "DESACTIVE", observation:""})),
-        faults: [], tasks: [], parts: [], notes: ""
+        lines: packed[5].map(x => ({line:x[0], status:x[1] ? "ACTIVE" : "DESACTIVE", observation:x[2]})),
+        faults: packed[6].map(x => ({ligne:x[0], panne:x[1], action:x[2], status:x[3]})),
+        tasks: packed[7].map(x => ({task:x[0], done:x[1]})),
+        parts: packed[8].map(x => ({name:x[0], specs:x[1], qty:x[2]})),
+        notes: packed[9], qrSummaryOnly: false
       };
     }
 
@@ -314,7 +332,11 @@
         ref: document.getElementById("ref").value.trim(),
         datetime: document.getElementById("datetime").value.trim(),
         inspector: document.getElementById("inspector").value.trim(),
-        lines: reportLines.map(x => ({line:x.line, status:x.status}))
+        lines: reportLines,
+        faults,
+        tasks,
+        parts,
+        notes: document.getElementById("notes").value.trim()
       };
       const base = location.href.split("#")[0].split("?")[0];
       const encoded = await encodePayload(payload);
@@ -326,10 +348,26 @@
         const qrInfo = document.getElementById("qrInfo");
         qrInfo.textContent = location.protocol === "file:"
           ? "الصفحة مفتوحة كملف محلي؛ ارفعها إلى رابط ويب ليتمكن الهاتف من فتح QR."
-          : "QR مختصر: المرجع والتاريخ والمفتش وحالة الخطوط فقط.";
+          : "QR يتضمن كامل التقرير؛ كلما زادت الكتابة كبر الرمز.";
         qrInfo.style.color = location.protocol === "file:" ? "#fecaca" : "#dbeafe";
       }
-      new QRCode(qrContainer, {text: qrData, width:420, height:420, correctLevel: QRCode.CorrectLevel.L});
+      document.getElementById("qrLink").innerHTML = "";
+      try {
+        new QRCode(qrContainer, {text: qrData, width:420, height:420, correctLevel: QRCode.CorrectLevel.L});
+      } catch(error) {
+        const detail = error instanceof Error ? error.message : String(error);
+        const notice = /code length overflow/i.test(detail)
+          ? "التقرير أكبر من سعة QR. قلل النصوص أو استخدم أكثر من رمز."
+          : "تعذر إنشاء QR. تحقق من اتصال الإنترنت وحاول مجدداً.";
+        if (showBox) {
+          const qrInfo = document.getElementById("qrInfo");
+          qrInfo.textContent = notice;
+          qrInfo.style.color = "#fecaca";
+        }
+        alert(notice);
+        console.error(error);
+        return;
+      }
       setTimeout(() => {
         const downloadUrl = getPaddedQRDataUrl();
         if (!downloadUrl) return;
@@ -365,7 +403,7 @@
         document.getElementById("datetime").value = payload.datetime || "";
         document.getElementById("inspector").value = payload.inspector || "R.Belguidoum";
         document.getElementById("notes").value = payload.notes || "";
-        qrSummaryOnly = Boolean(compactMatch);
+        qrSummaryOnly = payload.qrSummaryOnly === true;
         document.body.classList.add("read-only");
         renderEditors();
         updateCard(false);
