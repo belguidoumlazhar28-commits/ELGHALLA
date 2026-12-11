@@ -44,7 +44,9 @@
     .actions button:last-child { background:linear-gradient(135deg,#8b5cf6,#6d28d9); color:#fff; box-shadow:0 8px 18px rgba(109,40,217,.22); }
     .preview-wrap { padding:28px; overflow:auto; display:flex; align-items:flex-start; justify-content:center; background:radial-gradient(circle at top left,#fff 0,#edf2f7 55%,#e5eaf1 100%); }
     .card { width:min(900px,100%); background:#f8fafc; border:1px solid #bac5d3; border-radius:18px; overflow:hidden; direction:rtl; box-shadow:0 18px 45px rgba(15,41,82,.12); }
-    .card-header { background:linear-gradient(135deg,var(--navy),var(--navy-2)); color:#fff; padding:24px 28px; direction:ltr; text-align:left; }
+    .card-header { display:flex; align-items:center; gap:16px; background:linear-gradient(135deg,var(--navy),var(--navy-2)); color:#fff; padding:24px 28px; direction:ltr; text-align:left; }
+    .card-logo { width:68px; height:68px; flex:0 0 68px; object-fit:contain; padding:3px; border-radius:5px; background:#fff; }
+    .card-heading { min-width:0; }
     .card-header h2 { color:#fff; margin:0 0 8px; font-size:26px; direction:ltr; }
     .card-meta { color:#cbd5e1; font-size:16px; }
     .card-body { padding:18px 24px 24px; }
@@ -88,7 +90,7 @@
     <aside class="editor">
       <h1>معطيات التقرير اليومي</h1>
       <div class="grid2">
-        <div><label>المرجع</label><input id="ref" value="GHL-261130-01" /></div>
+        <div><label for="ref">المرجع (تلقائي)</label><input id="ref" readonly aria-readonly="true" /></div>
         <div><label>التاريخ والوقت</label><input id="datetime" value="30/11/2026 08:15" /></div>
       </div>
       <label>اسم المؤسسة</label><input id="company" value="SARL - PLASTIQUE- ELGHALLA" />
@@ -134,6 +136,14 @@
 
     const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
 
+    function createDraftReference(){
+      const now = new Date();
+      const date = `${String(now.getFullYear()).slice(-2)}${String(now.getMonth()+1).padStart(2,"0")}${String(now.getDate()).padStart(2,"0")}`;
+      const bytes = crypto.getRandomValues(new Uint8Array(16));
+      const token = Array.from(bytes, byte => byte.toString(16).padStart(2,"0")).join("");
+      return `GHL-${date}-${token}`;
+    }
+
     function renderEditors() {
       document.getElementById("lines").innerHTML = reportLines.map((x,i) => `<div class="row-box line-grid">
         <input value="${esc(x.line)}" aria-label="اسم الخط" oninput="reportLines[${i}].line=this.value;updateCard();save()">
@@ -172,7 +182,7 @@
       const tasksHtml=qrSummaryOnly?`<tr><td colspan="2" class="empty">تفاصيل هذا القسم غير مضمنة في QR المختصر</td></tr>`:tasks.length?tasks.map(x=>`<tr><td>${esc(x.task||"-")}</td><td>${esc(x.done||"-")}</td></tr>`).join(""):`<tr><td colspan="2" class="empty">لا توجد مهام إضافية</td></tr>`;
       const partsHtml=qrSummaryOnly?`<tr><td colspan="3" class="empty">تفاصيل هذا القسم غير مضمنة في QR المختصر</td></tr>`:parts.length?parts.map(x=>`<tr><td>${esc(x.name||"-")}</td><td>${esc(x.specs||"-")}</td><td>${esc(x.qty||"-")}</td></tr>`).join(""):`<tr><td colspan="3" class="empty">لا توجد قطع غيار</td></tr>`;
       document.getElementById("reportCard").innerHTML=`
-        <header class="card-header"><h2>${esc(company)}</h2><div class="card-meta">REF: ${esc(ref)} &nbsp; | &nbsp; ${esc(datetime)}</div></header>
+        <header class="card-header"><img class="card-logo" src="./logo_elghalla.png" alt="شعار شركة الغلة"><div class="card-heading"><h2>${esc(company)}</h2><div class="card-meta">REF: ${esc(ref)} &nbsp; | &nbsp; ${esc(datetime)}</div></div></header>
         <div class="card-body"><div class="sig">${esc(sig)}</div>
           <div class="section-title">حالة الخطوط</div><table><colgroup><col style="width:20%"><col style="width:25%"><col style="width:55%"></colgroup><thead><tr><th>الخط</th><th>الحالة</th><th>الملاحظة</th></tr></thead><tbody>${linesHtml||`<tr><td colspan="3" class="empty">لا توجد خطوط</td></tr>`}</tbody></table>
           <div class="section-title">قسم الأعطال</div><table><colgroup><col style="width:12%"><col style="width:29%"><col style="width:39%"><col style="width:20%"></colgroup><thead><tr><th>الخط</th><th>العطل</th><th>الإجراء المنفذ</th><th>الحالة النهائية</th></tr></thead><tbody>${faultsHtml}</tbody></table>
@@ -190,7 +200,7 @@
       localStorage.setItem("elghalla-daily-report",JSON.stringify(state));
     }
     function load(){
-      try { const s=JSON.parse(localStorage.getItem("elghalla-daily-report")); if(!s)return; if(s.company)company.value=s.company;if(s.ref)ref.value=s.ref;if(s.datetime)datetime.value=s.datetime;if(s.inspector)inspector.value=s.inspector;if(s.notes)notes.value=s.notes;if(s.lines)reportLines=s.lines;if(s.faults)faults=s.faults;if(s.tasks)tasks=s.tasks;if(s.parts)parts=s.parts; } catch(e){}
+      try { const s=JSON.parse(localStorage.getItem("elghalla-daily-report")); if(!s)return; if(s.company)company.value=s.company;if(/^GHL-\d{6}-(?:[A-Fa-f0-9]{32}|[A-Za-z0-9_-]{22})$/.test(s.ref||""))ref.value=s.ref;if(s.datetime)datetime.value=s.datetime;if(s.inspector)inspector.value=s.inspector;if(s.notes)notes.value=s.notes;if(s.lines)reportLines=s.lines;if(s.faults)faults=s.faults;if(s.tasks)tasks=s.tasks;if(s.parts)parts=s.parts; } catch(e){}
     }
     function clearAll(){ if(confirm("إزالة المعطيات وبدء تقرير جديد؟")){localStorage.removeItem("elghalla-daily-report");location.reload();} }
     async function downloadImage(){
@@ -209,7 +219,8 @@
         compact.innerHTML = `
           <div style="position:absolute;inset:0 0 auto 0;height:150px;background:linear-gradient(135deg,#102a43 0%,#173f67 100%)">
             <div style="position:absolute;top:30px;right:38px;width:6px;height:90px;border-radius:20px;background:#38bdf8"></div>
-            <div style="direction:ltr;text-align:left;padding:31px 38px 25px 58px">
+            <img src="./logo_elghalla.png" alt="شعار شركة الغلة" style="position:absolute;left:38px;top:27px;width:96px;height:96px;object-fit:contain;padding:4px;border-radius:5px;background:#fff" />
+            <div style="direction:ltr;text-align:left;padding:31px 38px 25px 155px">
               <div style="font-size:32px;font-weight:800;letter-spacing:-.5px;color:#fff">${esc(document.getElementById("company").value.trim())}</div>
               <div style="margin-top:10px;font-size:17px;color:#cbd5e1">REF: ${esc(document.getElementById("ref").value.trim())} &nbsp; | &nbsp; ${esc(document.getElementById("datetime").value.trim())}</div>
             </div>
@@ -223,6 +234,7 @@
             <img src="${qrUrl}" style="display:block;width:468px;height:468px;object-fit:contain" />
           </div>`;
         document.body.appendChild(compact);
+        await Promise.all(Array.from(compact.querySelectorAll("img"), image => image.decode()));
         const canvas = await html2canvas(compact,{scale:2,useCORS:true,backgroundColor:"#f8fafc",width:1000,height:680,windowWidth:1040,windowHeight:720});
         compact.remove();
         saveImageUrl(canvas.toDataURL("image/png",1),`ELGHALLA_${ref.value||"rapport"}.png`);
@@ -383,7 +395,13 @@
         if (!/^[A-Za-z0-9_-]{22}$/.test(result.id || "")) {
           throw new Error("Invalid report ID received from API");
         }
+        if (typeof result.ref !== "string" || !/^GHL-\d{6}-[A-Za-z0-9_-]{22}$/.test(result.ref)) {
+          throw new Error("Invalid report reference received from API");
+        }
 
+        document.getElementById("ref").value = result.ref;
+        updateCard(false);
+        save();
         const base = location.href.split("#")[0].split("?")[0];
         const reportUrl = `${base}#r=${result.id}`;
         new QRCode(qrContainer, {text:reportUrl, width:420, height:420, correctLevel:QRCode.CorrectLevel.L});
@@ -393,7 +411,7 @@
           setTimeout(() => {
             const downloadUrl = getPaddedQRDataUrl();
             if (downloadUrl) {
-              document.getElementById("qrLink").innerHTML = `<button type="button" style="background:#7c3aed;color:#fff;width:100%" onclick="saveImageUrl('${downloadUrl}','QR_ELGHALLA_${payload.ref || "rapport"}.png')">تحميل QR PNG</button>`;
+              document.getElementById("qrLink").innerHTML = `<button type="button" style="background:#7c3aed;color:#fff;width:100%" onclick="saveImageUrl('${downloadUrl}','QR_ELGHALLA_${result.ref}.png')">تحميل QR PNG</button>`;
             }
           }, 100);
         }
@@ -497,7 +515,8 @@
       }
     });
 
-    ["company","ref","datetime","inspector","notes"].forEach(id=>document.getElementById(id).addEventListener("input",()=>{updateCard();save();}));
+    document.getElementById("ref").value = createDraftReference();
+    ["company","datetime","inspector","notes"].forEach(id=>document.getElementById(id).addEventListener("input",()=>{updateCard();save();}));
     loadReportFromHash().then(found => { if (!found) { load(); } renderEditors(); updateCard(); });
   </script>
 </body>

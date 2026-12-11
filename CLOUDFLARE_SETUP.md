@@ -1,12 +1,20 @@
 # إعداد API لتقارير ELGHALLA
 
-يخزن هذا الـ API التقرير في D1، ويجعل QR يحتوي رابطاً ومعرّفاً عشوائياً فقط. من يملك الرابط يستطيع قراءة التقرير، ولا توجد واجهة تعديل في رابط QR.
+يخزن هذا الـ API التقرير في D1، وينشئ مرجعاً نهائياً يتضمن تاريخ كتابة المسودة ومعرّف التقرير الفريد. يحتوي QR على رابط ومعرّف عشوائي فقط. من يملك الرابط يستطيع قراءة التقرير، ولا توجد واجهة تعديل في رابط QR.
 
 ## 1. إنشاء قاعدة البيانات
 
 1. أنشئ حساب Cloudflare وافتح **Workers & Pages → D1 SQL Database**.
 2. أنشئ قاعدة باسم `elghalla-reports`.
 3. افتح **Console** للقاعدة ونفّذ محتوى `schema.sql`.
+
+إذا كانت قاعدة D1 موجودة مسبقاً، شغّل `migration_add_report_ref.sql` مرة واحدة قبل نشر تحديث `worker.js`. يضيف الترحيل عمود `ref` ويحدّث المراجع القديمة لتصبح فريدة، ثم ينشئ فهرساً فريداً للبحث المباشر.
+
+للبحث عن تقرير بالمرجع من D1 Console:
+
+```sql
+SELECT id, ref, created_at FROM reports WHERE ref = 'GHL-YYMMDD-...';
+```
 
 ## 2. إنشاء Worker
 
@@ -20,6 +28,8 @@
 5. أعد نشر Worker. احتفظ بعنوانه `https://....workers.dev`.
 6. افتح `https://....workers.dev/health` وتأكد أن الرد هو `{"ok":true}`.
 
+إذا كان الـ Worker منشوراً مسبقاً، حدّثه بمحتوى `worker.js` الحالي وأعد نشره لتفعيل إنشاء المرجع الفريد.
+
 ## 3. ربط الموقع
 
 في `api-config.js` ضع عنوان Worker من حسابك:
@@ -28,7 +38,7 @@
 window.ELGHALLA_API_BASE = "https://YOUR-WORKER.YOUR-SUBDOMAIN.workers.dev";
 ```
 
-ارفع `index.html` و`api-config.js` إلى جذر مستودع GitHub Pages. ملفات `worker.js` و`schema.sql` تُستخدمان في Cloudflare، ولا تحتويان أسراراً.
+ارفع `index.html` و`api-config.js` و`logo_elghalla.png` إلى جذر مستودع GitHub Pages حتى يظهر الشعار في التقرير عند فتح رابط QR. ملفات `worker.js` و`schema.sql` و`migration_add_report_ref.sql` تُستخدم في Cloudflare، ولا تحتويان أسراراً.
 
 ## ملاحظات
 

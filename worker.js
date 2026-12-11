@@ -8,6 +8,22 @@ function createReportId() {
   return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
 }
 
+function getReferenceDate(ref) {
+  const match = /^GHL-(\d{6})-[A-Fa-f0-9]{32}$/.exec(ref);
+  if (match) {
+    const [, value] = match;
+    const year = 2000 + Number(value.slice(0, 2));
+    const month = Number(value.slice(2, 4));
+    const day = Number(value.slice(4, 6));
+    const date = new Date(Date.UTC(year, month - 1, day));
+    if (date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 &&
+        date.getUTCDate() === day) {
+      return value;
+    }
+  }
+  return new Date().toISOString().slice(2, 10).replace(/-/g, "");
+}
+
 function corsHeaders(request, env) {
   const headers = new Headers({
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
@@ -135,10 +151,11 @@ export default {
           return jsonResponse(request, env, 429, {error:"rate_limit_exceeded"});
         }
         const id = createReportId();
+        report.ref = `GHL-${getReferenceDate(report.ref)}-${id}`;
         await env.DB.prepare(
-          "INSERT INTO reports (id, payload, created_at) VALUES (?, ?, ?)"
-        ).bind(id, JSON.stringify(report), new Date().toISOString()).run();
-        return jsonResponse(request, env, 201, {id});
+          "INSERT INTO reports (id, ref, payload, created_at) VALUES (?, ?, ?, ?)"
+        ).bind(id, report.ref, JSON.stringify(report), new Date().toISOString()).run();
+        return jsonResponse(request, env, 201, {id, ref:report.ref});
       } catch (error) {
         console.error("Report save failed", error);
         return jsonResponse(request, env, 500, {error:"report_save_failed"});
