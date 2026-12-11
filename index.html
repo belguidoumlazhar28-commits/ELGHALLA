@@ -79,6 +79,7 @@
       .preview-wrap { justify-content:flex-start; }
     }
   </style>
+  <script src="./api-config.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" crossorigin="anonymous"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" crossorigin="anonymous"></script>
 </head>
@@ -118,6 +119,7 @@
   </div>
 
   <script>
+    const REPORT_API_BASE = String(window.ELGHALLA_API_BASE || "").trim().replace(/\/+$/, "");
     let reportLines = [
       {line:"1",status:"ACTIVE",observation:""},{line:"2",status:"ACTIVE",observation:""},
       {line:"3",status:"ACTIVE",observation:""},{line:"4",status:"ACTIVE",observation:""},
@@ -128,6 +130,7 @@
     let tasks = [{task:"فحص التغذية والتوصيلات الكهربائية",done:"تم الانتهاء"}];
     let parts = [{name:"Limit Switch",specs:"24VDC / IP67",qty:"02"}];
     let qrSummaryOnly = false;
+    let currentReportUrl = "";
 
     const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
 
@@ -182,6 +185,7 @@
     }
 
     function save(){
+      currentReportUrl = "";
       const state={company:company.value,ref:ref.value,datetime:datetime.value,inspector:inspector.value,notes:notes.value,lines:reportLines,faults,tasks,parts};
       localStorage.setItem("elghalla-daily-report",JSON.stringify(state));
     }
@@ -191,7 +195,10 @@
     function clearAll(){ if(confirm("إزالة المعطيات وبدء تقرير جديد؟")){localStorage.removeItem("elghalla-daily-report");location.reload();} }
     async function downloadImage(){
       try {
-        await generateQR(false);
+        if (!currentReportUrl) {
+          const generated = await generateQR(false);
+          if (!generated) return;
+        }
         const qrImage = document.querySelector("#qrCanvas canvas") || document.querySelector("#qrCanvas img");
         if (!qrImage) throw new Error("QR unavailable");
 
@@ -327,95 +334,154 @@
 
     async function generateQR(showBox = true){
       updateCard();
+      const qrContainer = document.getElementById("qrCanvas");
+      const qrInfo = document.getElementById("qrInfo");
+      qrContainer.innerHTML = "";
+      document.getElementById("qrLink").innerHTML = "";
+      currentReportUrl = "";
+      if (showBox) {
+        document.getElementById("qrBox").style.display = "block";
+        qrInfo.textContent = "جارٍ حفظ التقرير وإنشاء رابط قصير...";
+        qrInfo.style.color = "#dbeafe";
+      }
+      if (!REPORT_API_BASE) {
+        const message = "لم يتم إعداد رابط API بعد. أكمل إعداد Cloudflare ثم حدّث api-config.js.";
+        if (showBox) {
+          qrInfo.textContent = message;
+          qrInfo.style.color = "#fecaca";
+        }
+        alert(message);
+        return false;
+      }
+
       const payload = {
         company: document.getElementById("company").value.trim(),
         ref: document.getElementById("ref").value.trim(),
         datetime: document.getElementById("datetime").value.trim(),
         inspector: document.getElementById("inspector").value.trim(),
-        lines: reportLines,
-        faults,
-        tasks,
-        parts,
+        lines: reportLines.map(x => ({
+          line:String(x.line ?? ""), status:x.status === "ACTIVE" ? "ACTIVE" : "DESACTIVE",
+          observation:String(x.observation ?? "")
+        })),
+        faults: faults.map(x => ({
+          ligne:String(x.ligne ?? ""), panne:String(x.panne ?? ""),
+          action:String(x.action ?? ""), status:String(x.status ?? "")
+        })),
+        tasks: tasks.map(x => ({task:String(x.task ?? ""), done:String(x.done ?? "")})),
+        parts: parts.map(x => ({name:String(x.name ?? ""), specs:String(x.specs ?? ""), qty:String(x.qty ?? "")})),
         notes: document.getElementById("notes").value.trim()
       };
-      const base = location.href.split("#")[0].split("?")[0];
-      const encoded = await encodePayload(payload);
-      const qrData = `${base}#d=${encoded}`;
-      const qrContainer = document.getElementById("qrCanvas");
-      qrContainer.innerHTML = "";
-      if (showBox) {
-        document.getElementById("qrBox").style.display = "block";
-        const qrInfo = document.getElementById("qrInfo");
-        qrInfo.textContent = location.protocol === "file:"
-          ? "الصفحة مفتوحة كملف محلي؛ ارفعها إلى رابط ويب ليتمكن الهاتف من فتح QR."
-          : "QR يتضمن كامل التقرير؛ كلما زادت الكتابة كبر الرمز.";
-        qrInfo.style.color = location.protocol === "file:" ? "#fecaca" : "#dbeafe";
-      }
-      document.getElementById("qrLink").innerHTML = "";
+
       try {
-        new QRCode(qrContainer, {text: qrData, width:420, height:420, correctLevel: QRCode.CorrectLevel.L});
-      } catch(error) {
-        const detail = error instanceof Error ? error.message : String(error);
-        const notice = /code length overflow/i.test(detail)
-          ? "التقرير أكبر من سعة QR. قلل النصوص أو استخدم أكثر من رمز."
-          : "تعذر إنشاء QR. تحقق من اتصال الإنترنت وحاول مجدداً.";
+        const response = await fetch(`${REPORT_API_BASE}/reports`, {
+          method:"POST",
+          headers:{"Content-Type":"application/json"},
+          body:JSON.stringify(payload)
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || `HTTP ${response.status}`);
+        if (!/^[A-Za-z0-9_-]{22}$/.test(result.id || "")) {
+          throw new Error("Invalid report ID received from API");
+        }
+
+        const base = location.href.split("#")[0].split("?")[0];
+        const reportUrl = `${base}#r=${result.id}`;
+        new QRCode(qrContainer, {text:reportUrl, width:420, height:420, correctLevel:QRCode.CorrectLevel.L});
+        currentReportUrl = reportUrl;
         if (showBox) {
-          const qrInfo = document.getElementById("qrInfo");
-          qrInfo.textContent = notice;
+          qrInfo.textContent = "التقرير محفوظ؛ هذا الرمز يحتوي رابطاً قصيراً فقط.";
+          setTimeout(() => {
+            const downloadUrl = getPaddedQRDataUrl();
+            if (downloadUrl) {
+              document.getElementById("qrLink").innerHTML = `<button type="button" style="background:#7c3aed;color:#fff;width:100%" onclick="saveImageUrl('${downloadUrl}','QR_ELGHALLA_${payload.ref || "rapport"}.png')">تحميل QR PNG</button>`;
+            }
+          }, 100);
+        }
+        return true;
+      } catch(error) {
+        currentReportUrl = "";
+        const detail = error instanceof Error ? error.message : String(error);
+        const message = "تعذر حفظ التقرير أو إنشاء QR. تحقق من إعداد API والاتصال ثم أعد المحاولة.";
+        if (showBox) {
+          qrInfo.textContent = message;
           qrInfo.style.color = "#fecaca";
         }
-        alert(notice);
-        console.error(error);
-        return;
+        alert(message);
+        console.error(detail);
+        return false;
       }
-      setTimeout(() => {
-        const downloadUrl = getPaddedQRDataUrl();
-        if (!downloadUrl) return;
-        if (downloadUrl && showBox) {
-          document.getElementById("qrLink").innerHTML = `<button type="button" style="background:#7c3aed;color:#fff;width:100%" onclick="saveImageUrl('${downloadUrl}','QR_ELGHALLA_${payload.ref || "rapport"}.png')">تحميل QR PNG</button>`;
-        } else if (showBox) {
-          document.getElementById("qrLink").innerHTML = "اضغط مطولًا على الـQR لحفظ الصورة";
-        }
-      }, 100);
+    }
+
+    function applyReportPayload(payload, summaryOnly = false) {
+      if (!payload || !Array.isArray(payload.lines) || !Array.isArray(payload.faults) ||
+          !Array.isArray(payload.tasks) || !Array.isArray(payload.parts)) {
+        throw new Error("Invalid report payload");
+      }
+      reportLines = payload.lines;
+      faults = payload.faults;
+      tasks = payload.tasks;
+      parts = payload.parts;
+      document.getElementById("company").value = payload.company || "";
+      document.getElementById("ref").value = payload.ref || "";
+      document.getElementById("datetime").value = payload.datetime || "";
+      document.getElementById("inspector").value = payload.inspector || "R.Belguidoum";
+      document.getElementById("notes").value = payload.notes || "";
+      qrSummaryOnly = summaryOnly;
+      renderEditors();
+      updateCard(false);
     }
 
     async function loadReportFromHash(){
-      const refMatch = (location.hash || "").match(/^#ref=(.+)$/);
+      const hash = location.hash || "";
+      const reportMatch = hash.match(/^#(?:report|r)=([A-Za-z0-9_-]{22}|[a-f0-9]{32})$/);
+      if (reportMatch) {
+        document.body.classList.add("read-only");
+        document.getElementById("reportCard").innerHTML = `<div class="card-body"><div class="empty">جارٍ تحميل التقرير...</div></div>`;
+        if (!REPORT_API_BASE) {
+          document.getElementById("reportCard").innerHTML = `<div class="card-body"><div class="empty">خدمة التقارير غير مُعدة حالياً.</div></div>`;
+          return true;
+        }
+        try {
+          const response = await fetch(`${REPORT_API_BASE}/reports/${reportMatch[1]}`);
+          if (response.status === 404) throw new Error("التقرير غير موجود أو حُذف.");
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const result = await response.json();
+          applyReportPayload(result.report, false);
+        } catch(error) {
+          const message = error instanceof Error && error.message.startsWith("التقرير غير موجود")
+            ? error.message
+            : "تعذر تحميل التقرير. تحقق من الاتصال بخدمة التقارير.";
+          document.getElementById("reportCard").innerHTML = `<div class="card-body"><div class="empty">${esc(message)}</div></div>`;
+          console.error(error);
+        }
+        return true;
+      }
+
+      const refMatch = hash.match(/^#ref=(.+)$/);
       if (refMatch) {
         alert("هذا الرابط قديم ولا يحتوي بيانات تقرير محددة. انشئ QR جديدًا للتقرير الحالي.");
         return false;
       }
 
-      const compactMatch = (location.hash || "").match(/^#d=(.+)$/);
-      const legacyMatch = (location.hash || "").match(/^#r=([^\.]+)\.(.+)$/);
+      const compactMatch = hash.match(/^#d=(.+)$/);
+      const legacyMatch = hash.match(/^#r=([^\.]+)\.(.+)$/);
       if (!compactMatch && !legacyMatch) return false;
       try {
         const payload = await decodePayload(compactMatch ? compactMatch[1] : legacyMatch[2]);
         if (legacyMatch && (!payload.report_id || payload.report_id !== decodeURIComponent(legacyMatch[1]))) {
           throw new Error("QR report identity mismatch");
         }
-        reportLines = payload.lines || [];
-        faults = payload.faults || [];
-        tasks = payload.tasks || [];
-        parts = payload.parts || [];
-        document.getElementById("company").value = payload.company || "";
-        document.getElementById("ref").value = payload.ref || "";
-        document.getElementById("datetime").value = payload.datetime || "";
-        document.getElementById("inspector").value = payload.inspector || "R.Belguidoum";
-        document.getElementById("notes").value = payload.notes || "";
-        qrSummaryOnly = payload.qrSummaryOnly === true;
         document.body.classList.add("read-only");
-        renderEditors();
-        updateCard(false);
+        applyReportPayload(payload, payload.qrSummaryOnly === true);
         return true;
-      } catch(e){
+      } catch(error) {
         alert("تعذر قراءة بيانات هذا الباركود.");
         return false;
       }
     }
 
     window.addEventListener("hashchange", async () => {
-      if (location.hash.startsWith("#ref=") || location.hash.startsWith("#r=") || location.hash.startsWith("#d=")) {
+      if (location.hash.startsWith("#report=") || location.hash.startsWith("#ref=") || location.hash.startsWith("#r=") || location.hash.startsWith("#d=")) {
         const found = await loadReportFromHash();
         if (!found) {
           document.body.classList.remove("read-only");
@@ -424,6 +490,7 @@
       } else {
         document.body.classList.remove("read-only");
         qrSummaryOnly = false;
+        currentReportUrl = "";
         load();
         renderEditors();
         updateCard();
