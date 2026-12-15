@@ -1,173 +1,142 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#102a43">
-  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-  <meta http-equiv="Pragma" content="no-cache">
-  <meta http-equiv="Expires" content="0">
-  <title>التقرير اليومي - رئيس الورشة</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تقرير ELGHALLا اليومي</title>
   <style>
     :root {
-      --navy:#102a43; --navy2:#173f67; --cyan:#38bdf8; --bg:#edf2f7;
-      --line:#dbe3ec; --text:#14213d; --muted:#64748b; --green:#16803a;
+      --navy:#102a43; --navy-2:#173f67; --blue:#2563eb; --cyan:#38bdf8;
+      --slate:#64748b; --line:#dbe3ec; --bg:#edf2f7; --surface:#fff;
+      --success:#16803a; --danger:#b91c1c;
     }
     * { box-sizing:border-box; }
-    body { margin:0; font-family:"Segoe UI",Tahoma,Arial,sans-serif; background:var(--bg); color:var(--text); }
-    .app { display:grid; grid-template-columns:minmax(330px,410px) 1fr; min-height:100vh; }
-    .editor { padding:22px; background:linear-gradient(180deg,var(--navy),var(--navy2)); color:white; max-height:100vh; overflow:auto; }
-    .editor h1 { margin:0 0 18px; font-size:22px; }
-    .editor h1:before { content:""; display:block; width:42px; height:4px; background:var(--cyan); border-radius:8px; margin-bottom:10px; }
-    .editor h2 { margin:22px 0 8px; padding-bottom:7px; border-bottom:1px solid #ffffff2b; color:#dbeafe; font-size:15px; }
-    label { display:block; margin:9px 0 5px; font-size:12px; font-weight:700; color:#dbeafe; }
-    input,textarea,select { width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:8px; background:#fff; color:var(--text); font:14px "Segoe UI",Tahoma,Arial,sans-serif; }
-    textarea { min-height:62px; resize:vertical; }
+    body { margin:0; font-family:"Segoe UI", Tahoma, Arial, sans-serif; background:var(--bg); color:#14213d; }
+    .app { display:grid; grid-template-columns:minmax(340px,410px) 1fr; min-height:100vh; }
+    .editor {
+      background:linear-gradient(180deg,#102a43 0%,#173f67 100%); color:#fff;
+      border-left:1px solid rgba(255,255,255,.08); padding:24px 22px 28px;
+      overflow:auto; max-height:100vh; box-shadow:-8px 0 28px rgba(15,41,82,.10);
+    }
+    .editor h1 { margin:0 0 20px; color:#fff; font-size:22px; letter-spacing:-.2px; }
+    .editor h1::before { content:""; display:block; width:42px; height:4px; border-radius:99px; background:var(--cyan); margin-bottom:10px; }
+    .editor h2 { margin:20px 0 9px; font-size:14px; color:#dbeafe; border-bottom:1px solid rgba(255,255,255,.12); padding-bottom:8px; }
+    label { display:block; margin:10px 0 6px; font-size:12px; font-weight:700; color:#dbeafe; }
+    input, textarea, select {
+      width:100%; border:1px solid #cbd5e1; border-radius:9px; padding:10px 11px;
+      font:13px "Segoe UI", Tahoma, Arial, sans-serif; background:#fff; color:#14213d;
+      transition:border .15s, box-shadow .15s, transform .15s;
+    }
+    input:focus, textarea:focus, select:focus { outline:none; border-color:#38bdf8; box-shadow:0 0 0 3px rgba(56,189,248,.16); }
+    textarea { min-height:68px; resize:vertical; }
     .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
-    .row { margin-bottom:9px; padding:10px; border:1px solid #ffffff2b; border-radius:10px; background:#ffffff0d; }
-    .rowgrid { display:grid; grid-template-columns:1fr 1fr 35px; gap:7px; }
-    .rowgrid.wide { grid-template-columns:1fr 1fr 1fr 35px; }
-    .order-grid { display:grid; grid-template-columns:1fr 1fr 1fr 35px; gap:7px; }
-    .order-grid .span2 { grid-column:span 2; }
-    .order-title { grid-column:1/-1; font-size:12px; font-weight:800; color:#bae6fd; }
-    .order-unit { grid-column:1/-1; }
-    .row .wide-input { grid-column:1/-1; }
-    button { border:0; border-radius:8px; padding:10px 12px; cursor:pointer; font:700 13px "Segoe UI",Tahoma,Arial,sans-serif; }
-    button:hover { filter:brightness(1.06); }
-    .add { width:100%; color:#bae6fd; background:#38bdf81f; border:1px dashed #bae6fd66; }
-    .remove { padding:7px; color:#fecaca; background:#f871711f; }
-    .actions { display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-top:18px; }
-    .actions .new { color:white; background:#ffffff20; }
-    .actions .png { color:white; background:linear-gradient(135deg,#22c55e,#15803d); }
-    .actions .qr { color:white; background:linear-gradient(135deg,#8b5cf6,#6d28d9); }
-    .actions .qr-download { color:white; background:linear-gradient(135deg,#0f766e,#115e59); }
-    #message { color:#dbeafe; font-size:12px; line-height:1.6; overflow-wrap:anywhere; }
-    .preview { display:flex; justify-content:center; align-items:flex-start; padding:28px; overflow:auto; }
-    .card { width:min(940px,100%); overflow:hidden; background:#f8fafc; border:1px solid #bac5d3; border-radius:16px; box-shadow:0 18px 45px #0f29521f; }
-    .header { display:flex; align-items:center; gap:16px; padding:20px 24px; color:white; background:linear-gradient(135deg,var(--navy),var(--navy2)); }
-    .logo { width:66px; height:66px; padding:3px; border-radius:5px; background:white; object-fit:contain; }
-    .heading { min-width:0; }
-    .heading h2 { margin:0 0 7px; font-size:23px; }
-    .meta { color:#cbd5e1; font-size:14px; }
-    .body { padding:17px 22px 22px; }
-    .manager { padding:11px 14px; border:1px solid #cbd5e1; border-radius:9px; background:#e8eef6; color:var(--navy); font-weight:700; }
-    .section { margin:16px 0 7px; padding:9px 12px; border-radius:7px; color:white; background:linear-gradient(90deg,#475569,#64748b); font-weight:700; }
-    table { width:100%; border-collapse:collapse; table-layout:fixed; background:white; }
-    th,td { padding:8px; border:1px solid var(--line); text-align:right; vertical-align:top; overflow-wrap:anywhere; line-height:1.5; }
-    th { background:#eaf0f7; font-size:13px; }
-    td { font-size:13px; }
-    .status { color:var(--green); font-weight:700; }
-    .instructions { margin:0; padding:12px 34px 12px 12px; border:1px solid var(--line); border-radius:0 0 8px 8px; background:white; }
-    .instructions li { margin:5px 0; }
-    .notes { min-height:42px; }
-    .qr-area { display:none; margin-top:16px; padding:12px; border:1px dashed #94a3b8; border-radius:10px; text-align:center; background:white; }
-    #qrCanvas canvas,#qrCanvas img { max-width:100%; height:auto !important; }
-    .signature { margin-top:14px; padding:11px 14px; color:var(--navy); font-weight:700; background:#eef2f7; border-radius:8px; }
+    .row-box { border:1px solid rgba(203,213,225,.16); border-radius:12px; padding:9px; margin-bottom:8px; background:rgba(255,255,255,.075); backdrop-filter:blur(4px); }
+    .line-grid { display:grid; grid-template-columns:1fr 112px 34px; gap:7px; }
+    .detail-grid { display:grid; grid-template-columns:1fr 100px 34px; gap:7px; }
+    button { border:0; border-radius:9px; padding:10px 12px; cursor:pointer; font:700 13px "Segoe UI", Tahoma, Arial, sans-serif; transition:.16s ease; }
+    button:hover { transform:translateY(-1px); filter:brightness(1.04); }
+    button:active { transform:translateY(0); }
+    .add { background:rgba(56,189,248,.13); color:#bae6fd; width:100%; border:1px dashed rgba(186,230,253,.38); }
+    .remove { background:rgba(248,113,113,.12); color:#fecaca; height:39px; }
+    .actions { display:grid; grid-template-columns:.75fr 1fr 1fr; gap:8px; margin-top:18px; position:sticky; bottom:-28px; background:linear-gradient(180deg,rgba(16,42,67,0),#102a43 18%,#102a43 100%); padding:16px 0 4px; z-index:5; }
+    .download { background:linear-gradient(135deg,#22c55e,#15803d); color:#fff; box-shadow:0 8px 18px rgba(22,128,61,.22); }
+    .clear { background:rgba(255,255,255,.11); color:#fff; border:1px solid rgba(255,255,255,.13); }
+    .actions button:last-child { background:linear-gradient(135deg,#8b5cf6,#6d28d9); color:#fff; box-shadow:0 8px 18px rgba(109,40,217,.22); }
+    .preview-wrap { padding:28px; overflow:auto; display:flex; align-items:flex-start; justify-content:center; background:radial-gradient(circle at top left,#fff 0,#edf2f7 55%,#e5eaf1 100%); }
+    .card { width:min(900px,100%); background:#f8fafc; border:1px solid #bac5d3; border-radius:18px; overflow:hidden; direction:rtl; box-shadow:0 18px 45px rgba(15,41,82,.12); }
+    .card-header { display:flex; align-items:center; gap:16px; background:linear-gradient(135deg,var(--navy),var(--navy-2)); color:#fff; padding:24px 28px; direction:ltr; text-align:left; }
+    .card-logo { width:68px; height:68px; flex:0 0 68px; object-fit:contain; padding:3px; border-radius:5px; background:#fff; }
+    .card-heading { min-width:0; }
+    .card-header h2 { color:#fff; margin:0 0 8px; font-size:26px; direction:ltr; }
+    .card-meta { color:#cbd5e1; font-size:16px; }
+    .card-body { padding:18px 24px 24px; }
+    .sig { background:linear-gradient(90deg,#e8eef6,#f1f5f9); border:1px solid #cbd5e1; border-radius:10px; padding:12px 14px; color:var(--navy); font-weight:bold; direction:ltr; text-align:left; }
+    .section-title { margin:16px 0 7px; background:linear-gradient(90deg,#475569,#64748b); color:#fff; border-radius:8px; padding:9px 12px; font-size:15px; }
+    table { width:100%; border-collapse:separate; border-spacing:0; table-layout:fixed; background:#fff; overflow:hidden; border-radius:8px; }
+    th, td { border:1px solid var(--line); padding:9px 10px; text-align:right; vertical-align:top; overflow-wrap:anywhere; word-break:normal; line-height:1.55; }
+    th { background:#eaf0f7; font-size:14px; }
+    td { font-size:14px; }
+    .active,.desactive { text-align:center; font-weight:bold; }
+    .active { background:#dcfce7; color:var(--success); }
+    .desactive { background:#fee2e2; color:var(--danger); }
+    .bottom-sign { margin-top:16px; }
+    .empty { color:#64748b; text-align:center; }
+    .qr-box { display:none; margin-top:14px; border:1px solid rgba(255,255,255,.16); border-radius:14px; padding:14px; text-align:center; background:rgba(255,255,255,.08); }
+    .qr-box div { max-width:100%; height:auto !important; }
+    .qr-box canvas,.qr-box img { max-width:100%; height:auto !important; margin:auto; border-radius:8px; }
+    #qrCanvas { display:inline-block; padding:24px; background:#fff; border-radius:8px; line-height:0; }
     .read-only .editor { display:none; }
     .read-only .app { display:block; }
-    .read-only .preview { min-height:100vh; }
-    @media(max-width:850px) {
+    .read-only .preview-wrap { min-height:100vh; }
+    @media (max-width:900px) {
       .app { grid-template-columns:1fr; }
       .editor { max-height:none; }
-      .preview { padding:12px; }
+      .preview-wrap { padding:12px; }
+      .card { width:760px; }
+      .actions { position:static; }
     }
-    @media(max-width:480px) {
+    @media (max-width:480px) {
       .grid2,.actions { grid-template-columns:1fr; }
-      .rowgrid,.rowgrid.wide { grid-template-columns:1fr 35px; }
-      .order-grid { grid-template-columns:1fr 35px; }
-      .order-grid .span2 { grid-column:1; }
-      .rowgrid > :nth-child(2),.rowgrid.wide > :nth-child(2),.rowgrid.wide > :nth-child(3) { grid-column:1; }
-      .rowgrid > .remove,.rowgrid.wide > .remove { grid-column:2; grid-row:1; }
-      .heading h2 { font-size:18px; }
-      .body { padding:12px; }
-      th,td { padding:6px; font-size:11px; }
-    }
-    @media print {
-      body { background:white; }
-      .editor { display:none; }
-      .app { display:block; }
-      .preview { padding:0; }
-      .card { width:100%; box-shadow:none; border:0; }
+      .line-grid { grid-template-columns:1fr 110px 34px; }
+      .preview-wrap { justify-content:flex-start; }
     }
   </style>
-  <script src="./api-config.js?v=20261215"></script>
-  <script src="./html2canvas.min.js?v=20261215"></script>
-  <script src="./qrcode.min.js?v=20261215"></script>
+  <script src="./api-config.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" crossorigin="anonymous"></script>
 </head>
 <body>
   <div class="app">
     <aside class="editor">
-      <h1>معطيات تقرير رئيس الورشة</h1>
+      <h1>معطيات التقرير اليومي</h1>
       <div class="grid2">
-        <div><label for="ref">المرجع (تلقائي)</label><input id="ref" readonly aria-readonly="true"></div>
-        <div><label for="datetime">التاريخ والوقت</label><input id="datetime" value="14/12/2026"></div>
+        <div><label for="ref">المرجع (تلقائي)</label><input id="ref" readonly aria-readonly="true" /></div>
+        <div><label>التاريخ والوقت</label><input id="datetime" value="30/11/2026 08:15" /></div>
       </div>
-      <label for="company">المؤسسة</label><input id="company" value="SARL - PLASTIQUE- ELGHALLA">
-      <label for="manager">رئيس الورشة</label><input id="manager" value="A.Zouach - زواش أبو بكر">
+      <label>اسم المؤسسة</label><input id="company" value="SARL - PLASTIQUE- ELGHALLA" />
+      <label>المسؤول</label><input id="inspector" value="R.Belguidoum" />
 
-      <h2>الآلات العاملة</h2>
-      <div id="machines"></div>
-      <button class="add" type="button" onclick="addMachine()">+ إضافة آلة</button>
+      <h2>حالة الخطوط</h2><div id="lines"></div>
+      <button class="add" type="button" onclick="addLine()">+ إضافة خط</button>
 
-      <h2>الإنتاج والطلبيات</h2>
-      <div id="orders"></div>
-      <button class="add" type="button" onclick="addOrder()">+ إضافة طلبية</button>
+      <h2>الأعطال</h2><div id="faults"></div>
+      <button class="add" type="button" onclick="addFault()">+ إضافة عطل</button>
 
-      <h2>التعليمات ومهام الورشة</h2>
-      <div id="tasks"></div>
-      <button class="add" type="button" onclick="addTask()">+ إضافة تعليمة</button>
+      <h2>المهام الإضافية</h2><div id="tasks"></div>
+      <button class="add" type="button" onclick="addTask()">+ إضافة مهمة</button>
 
-      <label for="notes">ملاحظات إضافية</label><textarea id="notes" placeholder="أضف ملاحظات رئيس الورشة"></textarea>
+      <h2>قطع الغيار</h2><div id="parts"></div>
+      <button class="add" type="button" onclick="addPart()">+ إضافة قطعة غيار</button>
+
+      <label>ملاحظات</label><textarea id="notes">التشغيل مستقر بعد المعاينة الصباحية.</textarea>
       <div class="actions">
-        <button class="new" type="button" onclick="newReport()">تقرير جديد</button>
-        <button class="png" type="button" onclick="downloadPNG()">تحميل التقرير PNG</button>
-        <button class="qr-download" type="button" onclick="downloadQRCard()">تحميل قصاصة QR</button>
-        <button class="qr" type="button" onclick="generateQR()">إنشاء QR</button>
+        <button class="clear" type="button" onclick="clearAll()">جديد</button>
+        <button class="download" type="button" onclick="downloadImage()">تحميل البطاقة PNG</button>
+        <button type="button" style="background:#7c3aed;color:#fff" onclick="generateQR()">توليد QR Code</button>
       </div>
-      <p id="message" aria-live="polite"></p>
+      <div class="qr-box" id="qrBox"><div id="qrCanvas"></div><div id="qrInfo" style="font-size:12px;margin-top:8px"></div><div id="qrLink" style="font-size:12px;margin-top:8px;overflow-wrap:anywhere"></div></div>
     </aside>
-    <main class="preview"><article class="card" id="reportCard"></article></main>
+
+    <main class="preview-wrap"><article class="card" id="reportCard"></article></main>
   </div>
+
   <script>
-    const STORAGE_KEY = "elghalla-workshop-daily-report";
     const REPORT_API_BASE = String(window.ELGHALLA_API_BASE || "").trim().replace(/\/+$/, "");
-    let machines = [
-      {name:"الآلة 01",status:"عاملة",observation:""},
-      {name:"الآلة 3 - قرانيلي",status:"عاملة",observation:""}
+    let reportLines = [
+      {line:"1",status:"ACTIVE",observation:""},{line:"2",status:"ACTIVE",observation:""},
+      {line:"3",status:"ACTIVE",observation:""},{line:"4",status:"ACTIVE",observation:""},
+      {line:"5",status:"DESACTIVE",observation:"Stop on wooden triangles path"},
+      {line:"Granulé",status:"ACTIVE",observation:""},{line:"Mondra",status:"ACTIVE",observation:""},{line:"Fil",status:"ACTIVE",observation:""}
     ];
-    let orders = [
-      {machine:"الآلة 01",unit:"قنطار",currentProduct:"تارمو",currentSpecs:"37cm / 65mic / 32kg",currentRequired:"200",currentProduced:"0",nextProduct:"",nextSpecs:"",nextRequired:"",nextProduced:""},
-      {machine:"الآلة 3",unit:"قنطار",currentProduct:"باش",currentSpecs:"2.2m / 170m / 70kg",currentRequired:"",currentProduced:"",nextProduct:"",nextSpecs:"",nextRequired:"",nextProduced:""}
-    ];
-    let tasks = [
-      "تشغيل حرارة آلة القرانيلي على الساعة الثانية صباحاً.",
-      "الحفاظ على الجودة والنظافة.",
-      "تنظيم الورشة: تنظيف المخلفات ووضعها في مكانها وبطريقة منظمة."
-    ];
-    let readOnly = false;
-    const esc = value => String(value == null ? "" : value).replace(/[&<>"']/g, char => ({
-      "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"
-    }[char]));
-    const valueOf = id => document.getElementById(id).value.trim();
+    let faults = [{ligne:"5",panne:"توقف على مسار المثلثات الخشبية",action:"ضبط مفتاح النهاية على مسار تحرك المثلثات واختبار التشغيل",status:"تم الانتهاء"}];
+    let tasks = [{task:"فحص التغذية والتوصيلات الكهربائية",done:"تم الانتهاء"}];
+    let parts = [{name:"Limit Switch",specs:"24VDC / IP67",qty:"02"}];
+    let qrSummaryOnly = false;
+    let currentReportUrl = "";
 
-    function normalizeOrder(item) {
-      if (!item || typeof item !== "object") return null;
-      const unit = item.unit === "باليطة" ? "باليطة" : "قنطار";
-      return {
-        machine:item.machine || "",
-        unit,
-        currentProduct:item.currentProduct || item.product || "",
-        currentSpecs:item.currentSpecs || item.specs || "",
-        currentRequired:item.currentRequired || item.required || "",
-        currentProduced:item.currentProduced || item.produced || "",
-        nextProduct:item.nextProduct || "",
-        nextSpecs:item.nextSpecs || "",
-        nextRequired:item.nextRequired || "",
-        nextProduced:item.nextProduced || ""
-      };
-    }
+    const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
 
-    function createDraftReference() {
+    function createDraftReference(){
       const now = new Date();
       const date = `${String(now.getFullYear()).slice(-2)}${String(now.getMonth()+1).padStart(2,"0")}${String(now.getDate()).padStart(2,"0")}`;
       const bytes = crypto.getRandomValues(new Uint8Array(16));
@@ -176,326 +145,379 @@
     }
 
     function renderEditors() {
-      document.getElementById("machines").innerHTML = machines.map((item,index) => `
-        <div class="row">
-          <div class="rowgrid">
-            <input aria-label="اسم الآلة" value="${esc(item.name)}" oninput="machines[${index}].name=this.value;renderCard();save()">
-            <input aria-label="الحالة" value="${esc(item.status)}" oninput="machines[${index}].status=this.value;renderCard();save()">
-            <button class="remove" type="button" aria-label="حذف الآلة" onclick="machines.splice(${index},1);renderEditors();renderCard();save()">×</button>
-            <input class="wide-input" aria-label="ملاحظة الآلة" placeholder="ملاحظة" value="${esc(item.observation)}" oninput="machines[${index}].observation=this.value;renderCard();save()">
-          </div>
-        </div>`).join("");
-      document.getElementById("orders").innerHTML = orders.map((item,index) => `
-        <div class="row">
-          <div class="order-grid">
-            <input class="span2" aria-label="الآلة" placeholder="الآلة" value="${esc(item.machine)}" oninput="orders[${index}].machine=this.value;renderCard();save()">
-            <button class="remove" type="button" aria-label="حذف الطلبية" onclick="orders.splice(${index},1);renderEditors();renderCard();save()">×</button>
-            <select class="order-unit" aria-label="وحدة الكمية" onchange="orders[${index}].unit=this.value;renderCard();save()">
-              <option value="قنطار"${item.unit === "قنطار" ? " selected" : ""}>القنطار</option>
-              <option value="باليطة"${item.unit === "باليطة" ? " selected" : ""}>الباليطة</option>
-            </select>
-            <div class="order-title">الطلبية الحالية</div>
-            <input class="span2" aria-label="المنتج الحالي" placeholder="اسم المنتج" value="${esc(item.currentProduct)}" oninput="orders[${index}].currentProduct=this.value;renderCard();save()">
-            <input aria-label="مواصفات الطلبية الحالية" placeholder="المواصفات" value="${esc(item.currentSpecs)}" oninput="orders[${index}].currentSpecs=this.value;renderCard();save()">
-            <input aria-label="الكمية المطلوبة حاليا" placeholder="الكمية المطلوبة" value="${esc(item.currentRequired)}" oninput="orders[${index}].currentRequired=this.value;renderCard();save()">
-            <input aria-label="الكمية المنتجة حاليا" placeholder="الكمية المنتجة" value="${esc(item.currentProduced)}" oninput="orders[${index}].currentProduced=this.value;renderCard();save()">
-            <div class="order-title">الطلبية التالية</div>
-            <input class="span2" aria-label="المنتج التالي" placeholder="اسم المنتج" value="${esc(item.nextProduct)}" oninput="orders[${index}].nextProduct=this.value;renderCard();save()">
-            <input aria-label="مواصفات الطلبية التالية" placeholder="المواصفات" value="${esc(item.nextSpecs)}" oninput="orders[${index}].nextSpecs=this.value;renderCard();save()">
-            <input aria-label="الكمية المطلوبة تاليا" placeholder="الكمية المطلوبة" value="${esc(item.nextRequired)}" oninput="orders[${index}].nextRequired=this.value;renderCard();save()">
-            <input aria-label="الكمية المنتجة تاليا" placeholder="الكمية المنتجة" value="${esc(item.nextProduced)}" oninput="orders[${index}].nextProduced=this.value;renderCard();save()">
-          </div>
-        </div>`).join("");
-      document.getElementById("tasks").innerHTML = tasks.map((task,index) => `
-        <div class="row rowgrid">
-          <input class="wide-input" aria-label="التعليمة" value="${esc(task)}" oninput="tasks[${index}]=this.value;renderCard();save()">
-          <button class="remove" type="button" aria-label="حذف التعليمة" onclick="tasks.splice(${index},1);renderEditors();renderCard();save()">×</button>
-        </div>`).join("");
+      document.getElementById("lines").innerHTML = reportLines.map((x,i) => `<div class="row-box line-grid">
+        <input value="${esc(x.line)}" aria-label="اسم الخط" oninput="reportLines[${i}].line=this.value;updateCard();save()">
+        <select onchange="reportLines[${i}].status=this.value;updateCard();save()"><option ${x.status === "ACTIVE" ? "selected" : ""}>ACTIVE</option><option ${x.status === "DESACTIVE" ? "selected" : ""}>DESACTIVE</option></select>
+        <button class="remove" type="button" onclick="reportLines.splice(${i},1);renderEditors();updateCard();save()">×</button>
+        <textarea style="grid-column:1/3" placeholder="الملاحظة" oninput="reportLines[${i}].observation=this.value;updateCard();save()">${esc(x.observation)}</textarea>
+      </div>`).join("");
+
+      document.getElementById("faults").innerHTML = faults.map((x,i) => `<div class="row-box">
+        <div class="detail-grid"><input placeholder="الخط" value="${esc(x.ligne)}" oninput="faults[${i}].ligne=this.value;updateCard();save()"><input placeholder="الحالة" value="${esc(x.status)}" oninput="faults[${i}].status=this.value;updateCard();save()"><button class="remove" onclick="faults.splice(${i},1);renderEditors();updateCard();save()">×</button></div>
+        <textarea style="margin-top:6px" placeholder="العطل" oninput="faults[${i}].panne=this.value;updateCard();save()">${esc(x.panne)}</textarea>
+        <textarea style="margin-top:6px" placeholder="الإجراء المنفذ" oninput="faults[${i}].action=this.value;updateCard();save()">${esc(x.action)}</textarea>
+      </div>`).join("");
+
+      document.getElementById("tasks").innerHTML = tasks.map((x,i) => `<div class="row-box detail-grid"><input placeholder="المهمة" value="${esc(x.task)}" oninput="tasks[${i}].task=this.value;updateCard();save()"><input placeholder="النتيجة" value="${esc(x.done)}" oninput="tasks[${i}].done=this.value;updateCard();save()"><button class="remove" onclick="tasks.splice(${i},1);renderEditors();updateCard();save()">×</button></div>`).join("");
+
+      document.getElementById("parts").innerHTML = parts.map((x,i) => `<div class="row-box">
+        <div class="detail-grid"><input placeholder="الاسم" value="${esc(x.name)}" oninput="parts[${i}].name=this.value;updateCard();save()"><input placeholder="الكمية" value="${esc(x.qty)}" oninput="parts[${i}].qty=this.value;updateCard();save()"><button class="remove" onclick="parts.splice(${i},1);renderEditors();updateCard();save()">×</button></div>
+        <input style="margin-top:6px" placeholder="المواصفات التقنية" value="${esc(x.specs)}" oninput="parts[${i}].specs=this.value;updateCard();save()">
+      </div>`).join("");
     }
 
-    function renderCard() {
-      const machineRows = machines.length ? machines.map(item => `<tr>
-        <td>${esc(item.name || "-")}</td><td class="status">${esc(item.status || "-")}</td><td>${esc(item.observation || "-")}</td>
-      </tr>`).join("") : '<tr><td colspan="3">لا توجد آلات مسجلة</td></tr>';
-      const orderRows = orders.length ? orders.map(item => `<tr>
-        <td><strong>${esc(item.machine || "-")}</strong></td>
-        <td>${esc(item.currentProduct || "-")}<br><small>${esc(item.currentSpecs || "")}</small></td>
-        <td>${esc(item.currentRequired ? item.currentRequired + " " + (item.unit || "قنطار") : "-")}</td>
-        <td>${esc(item.currentProduced ? item.currentProduced + " " + (item.unit || "قنطار") : "-")}</td>
-        <td>${esc(item.nextProduct || "-")}<br><small>${esc(item.nextSpecs || "")}</small></td>
-        <td>${esc(item.nextRequired ? item.nextRequired + " " + (item.unit || "قنطار") : "-")}</td>
-        <td>${esc(item.nextProduced ? item.nextProduced + " " + (item.unit || "قنطار") : "-")}</td>
-      </tr>`).join("") : '<tr><td colspan="7">لا توجد طلبيات مسجلة</td></tr>';
-      const taskRows = tasks.length ? tasks.map(task => `<li>${esc(task || "-")}</li>`).join("") : "<li>لا توجد تعليمات مسجلة</li>";
-      document.getElementById("reportCard").innerHTML = `
-        <header class="header">
-          <img class="logo" src="./logo_elghalla.png" alt="شعار شركة الغلة">
-          <div class="heading"><h2>${esc(valueOf("company"))}</h2><div class="meta">REF: ${esc(valueOf("ref"))} | ملخص التقرير اليومي | ${esc(valueOf("datetime"))}</div></div>
-        </header>
-        <div class="body">
-          <div class="manager">رئيس الورشة: ${esc(valueOf("manager"))}</div>
-          <div class="section">الآلات العاملة</div>
-          <table><thead><tr><th>الآلة / الخط</th><th>الحالة</th><th>ملاحظة</th></tr></thead><tbody>${machineRows}</tbody></table>
-          <div class="section">الإنتاج والطلبيات</div>
-          <table><thead><tr>
-            <th>الآلة</th><th>الطلبية الحالية</th><th>المطلوب</th><th>المنتج</th>
-            <th>الطلبية التالية</th><th>المطلوب</th><th>المنتج</th>
-          </tr></thead><tbody>${orderRows}</tbody></table>
-          <div class="section">التعليمات ومهام الورشة</div><ol class="instructions">${taskRows}</ol>
-          <div class="section">ملاحظات إضافية</div><table><tbody><tr><td class="notes">${esc(valueOf("notes") || "-")}</td></tr></tbody></table>
-          <div class="qr-area" id="qrArea"><div id="qrCanvas"></div><div>امسح الرمز لفتح التقرير الكامل</div></div>
-          <div class="signature">إمضاء رئيس الورشة: ${esc(valueOf("manager"))}</div>
+    function addLine(){ reportLines.push({line:"",status:"ACTIVE",observation:""});renderEditors();updateCard();save(); }
+    function addFault(){ faults.push({ligne:"",panne:"",action:"",status:"تم الانتهاء"});renderEditors();updateCard();save(); }
+    function addTask(){ tasks.push({task:"",done:"تم الانتهاء"});renderEditors();updateCard();save(); }
+    function addPart(){ parts.push({name:"",specs:"",qty:""});renderEditors();updateCard();save(); }
+
+    function updateCard(persist = true) {
+      const company=document.getElementById("company").value.trim();
+      const ref=document.getElementById("ref").value.trim();
+      const datetime=document.getElementById("datetime").value.trim();
+      const inspector=document.getElementById("inspector").value.trim();
+      const sig=`Technicien maintenance : ${inspector}`;
+      const linesHtml=reportLines.map(x=>`<tr><td>${esc(x.line||"-")}</td><td class="${x.status=== "ACTIVE"?"active":"desactive"}">${esc(x.status)}</td><td>${esc(x.observation||"-")}</td></tr>`).join("");
+      const faultsHtml=qrSummaryOnly?`<tr><td colspan="4" class="empty">تفاصيل هذا القسم غير مضمنة في QR المختصر</td></tr>`:faults.length?faults.map(x=>`<tr><td>${esc(x.ligne||"-")}</td><td>${esc(x.panne||"-")}</td><td>${esc(x.action||"-")}</td><td>${esc(x.status||"-")}</td></tr>`).join(""):`<tr><td colspan="4" class="empty">لا توجد أعطال</td></tr>`;
+      const tasksHtml=qrSummaryOnly?`<tr><td colspan="2" class="empty">تفاصيل هذا القسم غير مضمنة في QR المختصر</td></tr>`:tasks.length?tasks.map(x=>`<tr><td>${esc(x.task||"-")}</td><td>${esc(x.done||"-")}</td></tr>`).join(""):`<tr><td colspan="2" class="empty">لا توجد مهام إضافية</td></tr>`;
+      const partsHtml=qrSummaryOnly?`<tr><td colspan="3" class="empty">تفاصيل هذا القسم غير مضمنة في QR المختصر</td></tr>`:parts.length?parts.map(x=>`<tr><td>${esc(x.name||"-")}</td><td>${esc(x.specs||"-")}</td><td>${esc(x.qty||"-")}</td></tr>`).join(""):`<tr><td colspan="3" class="empty">لا توجد قطع غيار</td></tr>`;
+      document.getElementById("reportCard").innerHTML=`
+        <header class="card-header"><img class="card-logo" src="./logo_elghalla.png" alt="شعار شركة الغلة"><div class="card-heading"><h2>${esc(company)}</h2><div class="card-meta">REF: ${esc(ref)} &nbsp; | &nbsp; ${esc(datetime)}</div></div></header>
+        <div class="card-body"><div class="sig">${esc(sig)}</div>
+          <div class="section-title">حالة الخطوط</div><table><colgroup><col style="width:20%"><col style="width:25%"><col style="width:55%"></colgroup><thead><tr><th>الخط</th><th>الحالة</th><th>الملاحظة</th></tr></thead><tbody>${linesHtml||`<tr><td colspan="3" class="empty">لا توجد خطوط</td></tr>`}</tbody></table>
+          <div class="section-title">قسم الأعطال</div><table><colgroup><col style="width:12%"><col style="width:29%"><col style="width:39%"><col style="width:20%"></colgroup><thead><tr><th>الخط</th><th>العطل</th><th>الإجراء المنفذ</th><th>الحالة النهائية</th></tr></thead><tbody>${faultsHtml}</tbody></table>
+          <div class="section-title">المهام غير المرتبطة بالأعطال</div><table><colgroup><col style="width:55%"><col style="width:45%"></colgroup><thead><tr><th>المهمة</th><th>ما تم إنجازه</th></tr></thead><tbody>${tasksHtml}</tbody></table>
+          <div class="section-title">جدول قطع الغيار المطلوبة</div><table><colgroup><col style="width:30%"><col style="width:50%"><col style="width:20%"></colgroup><thead><tr><th>الاسم</th><th>المواصفات التقنية</th><th>الكمية</th></tr></thead><tbody>${partsHtml}</tbody></table>
+          <div class="section-title">ملاحظات</div><table><tbody><tr><td>${qrSummaryOnly?"تفاصيل هذا القسم غير مضمنة في QR المختصر":esc(document.getElementById("notes").value.trim()||"-")}</td></tr></tbody></table>
+          <div class="sig bottom-sign">${esc(sig)}</div>
         </div>`;
+      if (persist) save();
     }
 
-    function snapshot() {
-      return {
-        company:valueOf("company"), ref:valueOf("ref"), datetime:valueOf("datetime"), manager:valueOf("manager"),
-        machines:machines.map(item => ({...item})), orders:orders.map(item => ({...item})),
-        tasks:[...tasks], notes:valueOf("notes")
-      };
+    function save(){
+      currentReportUrl = "";
+      const state={company:company.value,ref:ref.value,datetime:datetime.value,inspector:inspector.value,notes:notes.value,lines:reportLines,faults,tasks,parts};
+      localStorage.setItem("elghalla-daily-report",JSON.stringify(state));
     }
-    function save() {
-      if (!readOnly) localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot()));
+    function load(){
+      try { const s=JSON.parse(localStorage.getItem("elghalla-daily-report")); if(!s)return; if(s.company)company.value=s.company;if(/^GHL-\d{6}-(?:[A-Fa-f0-9]{32}|[A-Za-z0-9_-]{22})$/.test(s.ref||""))ref.value=s.ref;if(s.datetime)datetime.value=s.datetime;if(s.inspector)inspector.value=s.inspector;if(s.notes)notes.value=s.notes;if(s.lines)reportLines=s.lines;if(s.faults)faults=s.faults;if(s.tasks)tasks=s.tasks;if(s.parts)parts=s.parts; } catch(e){}
     }
-    function refresh() { renderCard(); save(); }
-    function addMachine() { machines.push({name:"",status:"عاملة",observation:""}); renderEditors(); refresh(); }
-    function addOrder() { orders.push(normalizeOrder({machine:"",unit:"قنطار"})); renderEditors(); refresh(); }
-    function addTask() { tasks.push(""); renderEditors(); refresh(); }
-    function newReport() {
-      if (!confirm("بدء تقرير جديد؟ سيُحذف التقرير المحفوظ على هذا الجهاز.")) return;
-      localStorage.removeItem(STORAGE_KEY);
-      location.hash = "";
-      location.reload();
-    }
-    function b64url(bytes) {
-      let binary = "";
-      for (let i=0; i<bytes.length; i+=0x8000) binary += String.fromCharCode(...bytes.subarray(i,i+0x8000));
-      return btoa(binary).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/g,"");
-    }
-    async function encodeReport(report) {
-      const bytes = new TextEncoder().encode(JSON.stringify(report));
-      if (window.CompressionStream) {
-        const stream = new Blob([bytes]).stream().pipeThrough(new CompressionStream("gzip"));
-        return "z" + b64url(new Uint8Array(await new Response(stream).arrayBuffer()));
-      }
-      return "j" + b64url(bytes);
-    }
-    async function decodeReport(encoded) {
-      const type = encoded[0];
-      let base64 = encoded.slice(1).replace(/-/g,"+").replace(/_/g,"/");
-      while (base64.length % 4) base64 += "=";
-      const binary = atob(base64);
-      let bytes = Uint8Array.from(binary, char => char.charCodeAt(0));
-      if (type === "z" && window.DecompressionStream) {
-        const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
-        bytes = new Uint8Array(await new Response(stream).arrayBuffer());
-      } else if (type !== "j") throw new Error("Unsupported report encoding");
-      return JSON.parse(new TextDecoder().decode(bytes));
-    }
-    async function generateQR() {
-      const message = document.getElementById("message");
-      document.getElementById("qrCanvas").innerHTML = "";
-      document.getElementById("qrArea").style.display = "block";
-      message.textContent = "جارٍ حفظ التقرير وإنشاء رابط قصير...";
-      if (!REPORT_API_BASE) {
-        message.textContent = "لم يتم إعداد رابط API بعد. أكمل إعداد Cloudflare ثم حدّث api-config.js.";
-        return false;
-      }
-      if (location.protocol === "file:") {
-        message.textContent = "انشر الموقع أولاً على GitHub Pages أو Cloudflare Pages قبل حفظ التقرير وإنشاء QR.";
-        return false;
-      }
+    function clearAll(){ if(confirm("إزالة المعطيات وبدء تقرير جديد؟")){localStorage.removeItem("elghalla-daily-report");location.reload();} }
+    async function downloadImage(){
       try {
-        const response = await fetch(`${REPORT_API_BASE}/reports`, {
-          method:"POST",
-          headers:{"Content-Type":"application/json"},
-          body:JSON.stringify(snapshot())
-        });
-        const result = await response.json();
-        if (!response.ok) throw new Error(result.error || `HTTP ${response.status}`);
-        if (!/^[A-Za-z0-9_-]{22}$/.test(result.id || "")) throw new Error("Invalid report ID");
-        if (!/^GHL-\d{6}-[A-Za-z0-9_-]{22}$/.test(result.ref || "")) throw new Error("Invalid report reference");
-        document.getElementById("ref").value = result.ref;
-        renderCard();
-        const qrArea = document.getElementById("qrArea");
-        const qrCanvas = document.getElementById("qrCanvas");
-        qrArea.style.display = "block";
-        save();
-        const base = location.href.split("#")[0].split("?")[0];
-        const url = `${base}#r=${result.id}`;
-        new QRCode(qrCanvas, {text:url, width:220, height:220, correctLevel:QRCode.CorrectLevel.M});
-        if (!qrCanvas.querySelector("canvas, img, svg, table")) {
-          throw new Error("QR code was not rendered");
+        if (!currentReportUrl) {
+          const generated = await generateQR(false);
+          if (!generated) return;
         }
-        message.textContent = "تم حفظ التقرير وإنشاء الرمز. المرجع النهائي: " + result.ref;
-        return true;
-      } catch(error) {
-        message.textContent = "تعذر حفظ التقرير أو إنشاء QR. تحقق من إعداد API والاتصال ثم أعد المحاولة.";
-        console.error(error);
-        return false;
-      }
-    }
-    async function downloadPNG() {
-      try {
-        const qrCanvas = document.getElementById("qrCanvas");
-        if (!qrCanvas.querySelector("canvas, img, svg, table")) {
-          if (!await generateQR()) return;
-        }
-        const canvas = await html2canvas(document.getElementById("reportCard"), {scale:2, useCORS:true, backgroundColor:"#f8fafc"});
-        const link = document.createElement("a");
-        link.download = "تقرير-رئيس-الورشة.png";
-        link.href = canvas.toDataURL("image/png");
-        link.click();
-      } catch(error) {
-        document.getElementById("message").textContent = "تعذر تحميل الصورة. تحقق من توفر مكتبة إنشاء الصور.";
-        console.error(error);
-      }
-    }
-    async function downloadQRCard() {
-      try {
-        let qrCanvas = document.getElementById("qrCanvas");
-        if (!qrCanvas.querySelector("canvas, img, svg, table")) {
-          if (!await generateQR()) return;
-          qrCanvas = document.getElementById("qrCanvas");
-        }
+        const qrImage = document.querySelector("#qrCanvas canvas") || document.querySelector("#qrCanvas img");
+        if (!qrImage) throw new Error("QR unavailable");
 
-        const qrImage = qrCanvas.querySelector("canvas") || qrCanvas.querySelector("img");
-        if (!qrImage) throw new Error("QR image unavailable");
-        const paddedQR = document.createElement("canvas");
-        paddedQR.width = paddedQR.height = 468;
-        const context = paddedQR.getContext("2d");
-        if (!context) throw new Error("Canvas context unavailable");
-        context.fillStyle = "#fff";
-        context.fillRect(0, 0, paddedQR.width, paddedQR.height);
-        context.drawImage(qrImage, 24, 24, 420, 420);
-
+        const qrUrl = getPaddedQRDataUrl();
+        if (!qrUrl) throw new Error("QR unavailable");
         const compact = document.createElement("div");
-        compact.style.cssText = "position:relative;width:1000px;height:680px;background:#f8fafc;color:#102a43;font-family:'Segoe UI',Tahoma,Arial,sans-serif;direction:rtl;border:1px solid #d5dee9;border-radius:22px;overflow:hidden";
+        compact.style.cssText = "position:relative;width:1000px;height:680px;background:#f8fafc;color:#102a43;font-family:'Segoe UI',Tahoma,Arial,sans-serif;direction:rtl;border:1px solid #d5dee9;border-radius:22px;overflow:hidden;box-shadow:0 20px 55px rgba(15,41,82,.16)";
         compact.innerHTML = `
           <div style="position:absolute;inset:0 0 auto 0;height:150px;background:linear-gradient(135deg,#102a43 0%,#173f67 100%)">
             <div style="position:absolute;top:30px;right:38px;width:6px;height:90px;border-radius:20px;background:#38bdf8"></div>
-            <img src="./logo_elghalla.png" alt="شعار شركة الغلة" style="position:absolute;left:38px;top:27px;width:96px;height:96px;object-fit:contain;padding:4px;border-radius:5px;background:#fff">
+            <img src="./logo_elghalla.png" alt="شعار شركة الغلة" style="position:absolute;left:38px;top:27px;width:96px;height:96px;object-fit:contain;padding:4px;border-radius:5px;background:#fff" />
             <div style="direction:ltr;text-align:left;padding:31px 38px 25px 155px">
-              <div style="font-size:32px;font-weight:800;letter-spacing:-.5px;color:#fff">${esc(valueOf("company"))}</div>
-              <div style="margin-top:10px;font-size:17px;color:#cbd5e1">REF: ${esc(valueOf("ref"))} &nbsp; | &nbsp; ${esc(valueOf("datetime"))}</div>
+              <div style="font-size:32px;font-weight:800;letter-spacing:-.5px;color:#fff">${esc(document.getElementById("company").value.trim())}</div>
+              <div style="margin-top:10px;font-size:17px;color:#cbd5e1">REF: ${esc(document.getElementById("ref").value.trim())} &nbsp; | &nbsp; ${esc(document.getElementById("datetime").value.trim())}</div>
             </div>
           </div>
           <div style="position:absolute;right:38px;top:190px;width:410px">
             <div style="font-size:14px;font-weight:800;color:#64748b;margin-bottom:10px;text-align:right">المسؤول</div>
-            <div style="text-align:right;background:#fff;border:1.5px solid #173f67;border-radius:14px;padding:17px 18px;color:#102a43;font-size:21px;font-weight:800;box-shadow:0 10px 24px rgba(15,41,82,.08)">رئيس الورشة: ${esc(valueOf("manager"))}</div>
+            <div style="direction:ltr;text-align:left;background:#fff;border:1.5px solid #173f67;border-radius:14px;padding:17px 18px;color:#102a43;font-size:21px;font-weight:800;box-shadow:0 10px 24px rgba(15,41,82,.08)">Technicien maintenance : ${esc(document.getElementById("inspector").value.trim())}</div>
             <div style="margin-top:26px;padding:15px 18px;border-right:4px solid #38bdf8;background:#eef5fa;border-radius:10px;text-align:right;color:#475569;font-size:17px;font-weight:700">امسح رمز QR لفتح التقرير الكامل</div>
           </div>
           <div style="position:absolute;left:24px;top:165px;width:500px;height:500px;border-radius:18px;background:#fff;border:1px solid #dbe3ec;padding:16px;box-shadow:0 14px 34px rgba(15,41,82,.12)">
-            <img src="${paddedQR.toDataURL("image/png")}" alt="رمز QR للتقرير" style="display:block;width:468px;height:468px;object-fit:contain">
+            <img src="${qrUrl}" style="display:block;width:468px;height:468px;object-fit:contain" />
           </div>`;
         document.body.appendChild(compact);
-        try {
-          await Promise.all(Array.from(compact.querySelectorAll("img"), image => image.decode()));
-          const output = await html2canvas(compact, {
-            scale:2, useCORS:true, backgroundColor:"#f8fafc",
-            width:1000, height:680, windowWidth:1040, windowHeight:720
-          });
-          const link = document.createElement("a");
-          link.download = `ELGHALLA_${valueOf("ref") || "workshop-report"}_QR.png`;
-          link.href = output.toDataURL("image/png", 1);
-          link.click();
-          document.getElementById("message").textContent = "تم تحميل قصاصة QR. امسح الرمز لفتح التقرير الكامل.";
-        } finally {
-          compact.remove();
-        }
+        await Promise.all(Array.from(compact.querySelectorAll("img"), image => image.decode()));
+        const canvas = await html2canvas(compact,{scale:2,useCORS:true,backgroundColor:"#f8fafc",width:1000,height:680,windowWidth:1040,windowHeight:720});
+        compact.remove();
+        saveImageUrl(canvas.toDataURL("image/png",1),`ELGHALLA_${ref.value||"rapport"}.png`);
       } catch(error) {
-        document.getElementById("message").textContent = "تعذر إنشاء قصاصة QR. تحقق من ظهور الرمز ثم أعد المحاولة.";
+        alert("تعذر إنشاء بطاقة PNG. استخدم زر التوليد أولًا ثم أعد المحاولة.");
         console.error(error);
       }
     }
-    function loadSaved() {
+    async function saveImageUrl(dataUrl, filename) {
       try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
-        if (!saved) return;
-        ["company","datetime","manager","notes"].forEach(key => {
-          if (typeof saved[key] === "string") document.getElementById(key).value = saved[key];
-        });
-        if (/^GHL-\d{6}-[A-Za-z0-9_-]{22}$/.test(saved.ref || "")) {
-          document.getElementById("ref").value = saved.ref;
+        const response = await fetch(dataUrl);
+        const blob = await response.blob();
+        const file = new File([blob], filename, {type:"image/png"});
+        if (navigator.canShare && navigator.canShare({files:[file]})) {
+          await navigator.share({files:[file], title:filename});
+          return;
         }
-        if (Array.isArray(saved.machines)) machines = saved.machines;
-        if (Array.isArray(saved.orders)) orders = saved.orders.map(normalizeOrder).filter(Boolean);
-        if (Array.isArray(saved.tasks)) tasks = saved.tasks;
-      } catch(error) {
-        console.error("Could not load the saved workshop report.", error);
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 30000);
+        window.open(url, "_blank", "noopener");
+      } catch (error) {
+        if (error && error.name !== "AbortError") {
+          window.open(dataUrl, "_blank", "noopener");
+        }
       }
     }
-    async function loadFromHash() {
-      const match = location.hash.match(/^#(?:r|report)=([A-Za-z0-9_-]{22}|[a-f0-9]{32})$/);
-      if (match) {
+
+    function getPaddedQRDataUrl() {
+      const qrImage = document.querySelector("#qrCanvas canvas") || document.querySelector("#qrCanvas img");
+      if (!qrImage) return "";
+      const paddedQR = document.createElement("canvas");
+      paddedQR.width = paddedQR.height = 468;
+      const context = paddedQR.getContext("2d");
+      context.fillStyle = "#fff";
+      context.fillRect(0, 0, paddedQR.width, paddedQR.height);
+      context.drawImage(qrImage, 24, 24, 420, 420);
+      return paddedQR.toDataURL("image/png");
+    }
+    function packPayload(payload) {
+      return [
+        2, payload.company, payload.ref, payload.datetime, payload.inspector,
+        payload.lines.map(x => [x.line, x.status === "ACTIVE" ? 1 : 0, x.observation]),
+        payload.faults.map(x => [x.ligne, x.panne, x.action, x.status]),
+        payload.tasks.map(x => [x.task, x.done]),
+        payload.parts.map(x => [x.name, x.specs, x.qty]),
+        payload.notes
+      ];
+    }
+
+    function unpackPayload(packed) {
+      if (!Array.isArray(packed) || !Array.isArray(packed[5])) {
+        throw new Error("Unsupported QR payload");
+      }
+      if (packed[0] === 1 && packed.length === 6) {
+        return {
+          company: packed[1], ref: packed[2], datetime: packed[3], inspector: packed[4],
+          lines: packed[5].map(x => ({line:x[0], status:x[1] ? "ACTIVE" : "DESACTIVE", observation:""})),
+          faults: [], tasks: [], parts: [], notes: "", qrSummaryOnly: true
+        };
+      }
+      if (packed[0] !== 2 || packed.length !== 10 ||
+          !Array.isArray(packed[6]) || !Array.isArray(packed[7]) || !Array.isArray(packed[8])) {
+        throw new Error("Unsupported QR payload");
+      }
+      return {
+        company: packed[1], ref: packed[2], datetime: packed[3], inspector: packed[4],
+        lines: packed[5].map(x => ({line:x[0], status:x[1] ? "ACTIVE" : "DESACTIVE", observation:x[2]})),
+        faults: packed[6].map(x => ({ligne:x[0], panne:x[1], action:x[2], status:x[3]})),
+        tasks: packed[7].map(x => ({task:x[0], done:x[1]})),
+        parts: packed[8].map(x => ({name:x[0], specs:x[1], qty:x[2]})),
+        notes: packed[9], qrSummaryOnly: false
+      };
+    }
+
+    async function encodePayload(obj) {
+      const raw = new TextEncoder().encode(JSON.stringify(packPayload(obj)));
+      let compressed = raw;
+      let prefix = "";
+      if (window.CompressionStream) {
+        const stream = new Blob([raw]).stream().pipeThrough(new CompressionStream("gzip"));
+        compressed = new Uint8Array(await new Response(stream).arrayBuffer());
+        prefix = "z";
+      }
+      let binary = "";
+      compressed.forEach(b => binary += String.fromCharCode(b));
+      return prefix + btoa(binary).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+    }
+
+    async function decodePayload(encoded) {
+      const prefix = encoded.startsWith("z") ? "z" : "";
+      if (prefix) encoded = encoded.slice(1);
+      encoded = encoded.replace(/-/g,"+").replace(/_/g,"/");
+      while (encoded.length % 4) encoded += "=";
+      const binary = atob(encoded);
+      let bytes = Uint8Array.from(binary, c => c.charCodeAt(0));
+      if (prefix && window.DecompressionStream) {
+        const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+        bytes = new Uint8Array(await new Response(stream).arrayBuffer());
+      }
+      const payload = JSON.parse(new TextDecoder("utf-8").decode(bytes));
+      return Array.isArray(payload) ? unpackPayload(payload) : payload;
+    }
+
+    async function generateQR(showBox = true){
+      updateCard();
+      const qrContainer = document.getElementById("qrCanvas");
+      const qrInfo = document.getElementById("qrInfo");
+      qrContainer.innerHTML = "";
+      document.getElementById("qrLink").innerHTML = "";
+      currentReportUrl = "";
+      if (showBox) {
+        document.getElementById("qrBox").style.display = "block";
+        qrInfo.textContent = "جارٍ حفظ التقرير وإنشاء رابط قصير...";
+        qrInfo.style.color = "#dbeafe";
+      }
+      if (!REPORT_API_BASE) {
+        const message = "لم يتم إعداد رابط API بعد. أكمل إعداد Cloudflare ثم حدّث api-config.js.";
+        if (showBox) {
+          qrInfo.textContent = message;
+          qrInfo.style.color = "#fecaca";
+        }
+        alert(message);
+        return false;
+      }
+
+      const payload = {
+        company: document.getElementById("company").value.trim(),
+        ref: document.getElementById("ref").value.trim(),
+        datetime: document.getElementById("datetime").value.trim(),
+        inspector: document.getElementById("inspector").value.trim(),
+        lines: reportLines.map(x => ({
+          line:String(x.line ?? ""), status:x.status === "ACTIVE" ? "ACTIVE" : "DESACTIVE",
+          observation:String(x.observation ?? "")
+        })),
+        faults: faults.map(x => ({
+          ligne:String(x.ligne ?? ""), panne:String(x.panne ?? ""),
+          action:String(x.action ?? ""), status:String(x.status ?? "")
+        })),
+        tasks: tasks.map(x => ({task:String(x.task ?? ""), done:String(x.done ?? "")})),
+        parts: parts.map(x => ({name:String(x.name ?? ""), specs:String(x.specs ?? ""), qty:String(x.qty ?? "")})),
+        notes: document.getElementById("notes").value.trim()
+      };
+
+      try {
+        const response = await fetch(`${REPORT_API_BASE}/reports`, {
+          method:"POST",
+          headers:{"Content-Type":"application/json"},
+          body:JSON.stringify(payload)
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || `HTTP ${response.status}`);
+        if (!/^[A-Za-z0-9_-]{22}$/.test(result.id || "")) {
+          throw new Error("Invalid report ID received from API");
+        }
+        if (typeof result.ref !== "string" || !/^GHL-\d{6}-[A-Za-z0-9_-]{22}$/.test(result.ref)) {
+          throw new Error("Invalid report reference received from API");
+        }
+
+        document.getElementById("ref").value = result.ref;
+        updateCard(false);
+        save();
+        const base = location.href.split("#")[0].split("?")[0];
+        const reportUrl = `${base}#r=${result.id}`;
+        new QRCode(qrContainer, {text:reportUrl, width:420, height:420, correctLevel:QRCode.CorrectLevel.L});
+        currentReportUrl = reportUrl;
+        if (showBox) {
+          qrInfo.textContent = "التقرير محفوظ؛ هذا الرمز يحتوي رابطاً قصيراً فقط.";
+          setTimeout(() => {
+            const downloadUrl = getPaddedQRDataUrl();
+            if (downloadUrl) {
+              document.getElementById("qrLink").innerHTML = `<button type="button" style="background:#7c3aed;color:#fff;width:100%" onclick="saveImageUrl('${downloadUrl}','QR_ELGHALLA_${result.ref}.png')">تحميل QR PNG</button>`;
+            }
+          }, 100);
+        }
+        return true;
+      } catch(error) {
+        currentReportUrl = "";
+        const detail = error instanceof Error ? error.message : String(error);
+        const message = "تعذر حفظ التقرير أو إنشاء QR. تحقق من إعداد API والاتصال ثم أعد المحاولة.";
+        if (showBox) {
+          qrInfo.textContent = message;
+          qrInfo.style.color = "#fecaca";
+        }
+        alert(message);
+        console.error(detail);
+        return false;
+      }
+    }
+
+    function applyReportPayload(payload, summaryOnly = false) {
+      if (!payload || !Array.isArray(payload.lines) || !Array.isArray(payload.faults) ||
+          !Array.isArray(payload.tasks) || !Array.isArray(payload.parts)) {
+        throw new Error("Invalid report payload");
+      }
+      reportLines = payload.lines;
+      faults = payload.faults;
+      tasks = payload.tasks;
+      parts = payload.parts;
+      document.getElementById("company").value = payload.company || "";
+      document.getElementById("ref").value = payload.ref || "";
+      document.getElementById("datetime").value = payload.datetime || "";
+      document.getElementById("inspector").value = payload.inspector || "R.Belguidoum";
+      document.getElementById("notes").value = payload.notes || "";
+      qrSummaryOnly = summaryOnly;
+      renderEditors();
+      updateCard(false);
+    }
+
+    async function loadReportFromHash(){
+      const hash = location.hash || "";
+      const reportMatch = hash.match(/^#(?:report|r)=([A-Za-z0-9_-]{22}|[a-f0-9]{32})$/);
+      if (reportMatch) {
         document.body.classList.add("read-only");
-        document.getElementById("reportCard").innerHTML = '<div class="body"><div>جارٍ تحميل التقرير...</div></div>';
+        document.getElementById("reportCard").innerHTML = `<div class="card-body"><div class="empty">جارٍ تحميل التقرير...</div></div>`;
         if (!REPORT_API_BASE) {
-          document.getElementById("reportCard").innerHTML = '<div class="body"><div>خدمة التقارير غير مُعدة حالياً.</div></div>';
+          document.getElementById("reportCard").innerHTML = `<div class="card-body"><div class="empty">خدمة التقارير غير مُعدة حالياً.</div></div>`;
           return true;
         }
         try {
-          const response = await fetch(`${REPORT_API_BASE}/reports/${match[1]}`);
+          const response = await fetch(`${REPORT_API_BASE}/reports/${reportMatch[1]}`);
           if (response.status === 404) throw new Error("التقرير غير موجود أو حُذف.");
           if (!response.ok) throw new Error(`HTTP ${response.status}`);
           const result = await response.json();
-          const report = result.report;
-          if (!report || !Array.isArray(report.machines) || !Array.isArray(report.orders) || !Array.isArray(report.tasks)) {
-            throw new Error("Invalid report data");
-          }
-          ["company","datetime","manager","notes"].forEach(key => {
-            if (typeof report[key] === "string") document.getElementById(key).value = report[key];
-          });
-          if (typeof report.ref === "string") document.getElementById("ref").value = report.ref;
-          machines = report.machines;
-          orders = report.orders.map(normalizeOrder).filter(Boolean);
-          tasks = report.tasks;
-          readOnly = true;
-          renderEditors();
-          renderCard();
+          applyReportPayload(result.report, false);
         } catch(error) {
-          const message = error instanceof Error ? error.message : "تعذر تحميل التقرير.";
-          document.getElementById("reportCard").innerHTML = `<div class="body"><div>${esc(message)}</div></div>`;
+          const message = error instanceof Error && error.message.startsWith("التقرير غير موجود")
+            ? error.message
+            : "تعذر تحميل التقرير. تحقق من الاتصال بخدمة التقارير.";
+          document.getElementById("reportCard").innerHTML = `<div class="card-body"><div class="empty">${esc(message)}</div></div>`;
           console.error(error);
         }
         return true;
       }
 
-      const legacy = location.hash.match(/^#d=([A-Za-z0-9_-]+)$/);
-      if (!legacy) return false;
-      try {
-        const report = await decodeReport(legacy[1]);
-        if (!report || !Array.isArray(report.machines) || !Array.isArray(report.orders) || !Array.isArray(report.tasks)) {
-          throw new Error("Invalid report data");
-        }
-        ["company","datetime","manager","notes"].forEach(key => {
-          if (typeof report[key] === "string") document.getElementById(key).value = report[key];
-        });
-        machines = report.machines;
-        orders = report.orders.map(normalizeOrder).filter(Boolean);
-        tasks = report.tasks;
-        readOnly = true;
-        document.body.classList.add("read-only");
-        renderEditors();
-        renderCard();
-      } catch(error) {
-        document.getElementById("message").textContent = "تعذر قراءة التقرير من هذا الرابط.";
-        console.error(error);
+      const refMatch = hash.match(/^#ref=(.+)$/);
+      if (refMatch) {
+        alert("هذا الرابط قديم ولا يحتوي بيانات تقرير محددة. انشئ QR جديدًا للتقرير الحالي.");
+        return false;
       }
-      return true;
+
+      const compactMatch = hash.match(/^#d=(.+)$/);
+      const legacyMatch = hash.match(/^#r=([^\.]+)\.(.+)$/);
+      if (!compactMatch && !legacyMatch) return false;
+      try {
+        const payload = await decodePayload(compactMatch ? compactMatch[1] : legacyMatch[2]);
+        if (legacyMatch && (!payload.report_id || payload.report_id !== decodeURIComponent(legacyMatch[1]))) {
+          throw new Error("QR report identity mismatch");
+        }
+        document.body.classList.add("read-only");
+        applyReportPayload(payload, payload.qrSummaryOnly === true);
+        return true;
+      } catch(error) {
+        alert("تعذر قراءة بيانات هذا الباركود.");
+        return false;
+      }
     }
-    window.addEventListener("hashchange", () => {
-      if (!location.hash) location.reload();
-      else loadFromHash();
+
+    window.addEventListener("hashchange", async () => {
+      if (location.hash.startsWith("#report=") || location.hash.startsWith("#ref=") || location.hash.startsWith("#r=") || location.hash.startsWith("#d=")) {
+        const found = await loadReportFromHash();
+        if (!found) {
+          document.body.classList.remove("read-only");
+          qrSummaryOnly = false;
+        }
+      } else {
+        document.body.classList.remove("read-only");
+        qrSummaryOnly = false;
+        currentReportUrl = "";
+        load();
+        renderEditors();
+        updateCard();
+      }
     });
+
     document.getElementById("ref").value = createDraftReference();
-    ["company","datetime","manager","notes"].forEach(id => document.getElementById(id).addEventListener("input",refresh));
-    loadFromHash().then(found => {
-      if (!found) loadSaved();
-      renderEditors();
-      renderCard();
-    });
+    ["company","datetime","inspector","notes"].forEach(id=>document.getElementById(id).addEventListener("input",()=>{updateCard();save();}));
+    loadReportFromHash().then(found => { if (!found) { load(); } renderEditors(); updateCard(); });
   </script>
 </body>
 </html>
