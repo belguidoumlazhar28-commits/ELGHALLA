@@ -67,6 +67,25 @@ async function readJsonBody(request) {
   return JSON.parse(new TextDecoder().decode(body));
 }
 
+function normalizeWorkshopOrders(report) {
+  if (!report || !Array.isArray(report.orders)) return report;
+  return {
+    ...report,
+    orders: report.orders.map(item => ({
+      machine: typeof item.machine === "string" ? item.machine : "",
+      unit: item.unit === "باليطة" ? "باليطة" : "قنطار",
+      currentProduct: typeof item.currentProduct === "string" ? item.currentProduct : (typeof item.product === "string" ? item.product : ""),
+      currentSpecs: typeof item.currentSpecs === "string" ? item.currentSpecs : (typeof item.specs === "string" ? item.specs : ""),
+      currentRequired: typeof item.currentRequired === "string" ? item.currentRequired : (typeof item.required === "string" ? item.required : ""),
+      currentProduced: typeof item.currentProduced === "string" ? item.currentProduced : (typeof item.produced === "string" ? item.produced : ""),
+      nextProduct: typeof item.nextProduct === "string" ? item.nextProduct : "",
+      nextSpecs: typeof item.nextSpecs === "string" ? item.nextSpecs : "",
+      nextRequired: typeof item.nextRequired === "string" ? item.nextRequired : "",
+      nextProduced: typeof item.nextProduced === "string" ? item.nextProduced : ""
+    }))
+  };
+}
+
 function isWorkshopReport(report) {
   if (!report || typeof report !== "object" || Array.isArray(report)) return false;
   if (!["company", "ref", "datetime", "manager", "notes"].every(key => typeof report[key] === "string")) return false;
@@ -123,6 +142,7 @@ export default {
         const status = error instanceof Error && error.message === "payload_too_large" ? 413 : 400;
         return jsonResponse(request, env, status, {error:status === 413 ? "report_too_large" : "invalid_json"});
       }
+      report = normalizeWorkshopOrders(report);
       if (!isWorkshopReport(report)) return jsonResponse(request, env, 400, {error:"invalid_report"});
       if (new TextEncoder().encode(JSON.stringify(report)).byteLength > MAX_REPORT_BYTES) {
         return jsonResponse(request, env, 413, {error:"report_too_large"});
@@ -148,7 +168,8 @@ export default {
         const row = await env.DB.prepare("SELECT payload FROM reports WHERE id = ?")
           .bind(match[1]).first();
         if (!row) return jsonResponse(request, env, 404, {error:"report_not_found"});
-        return jsonResponse(request, env, 200, {report:JSON.parse(row.payload)});
+        const report = normalizeWorkshopOrders(JSON.parse(row.payload));
+        return jsonResponse(request, env, 200, {report});
       } catch (error) {
         console.error("Report read failed", error);
         return jsonResponse(request, env, 500, {error:"report_read_failed"});
