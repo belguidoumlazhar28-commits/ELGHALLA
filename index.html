@@ -68,12 +68,31 @@
     .read-only .editor { display:none; }
     .read-only .app { display:block; }
     .read-only .preview-wrap { min-height:100vh; }
+    .mobile-bar { display:none; }
+    .card-qr-strip { display:none; align-items:center; gap:12px; margin:12px 0; padding:10px 12px; border:1px solid #dbe3ec; border-radius:10px; background:#fff; direction:ltr; text-align:left; }
+    .card-qr-strip img { width:72px; height:72px; }
+    .card-qr-strip strong { display:block; color:#102a43; font-size:13px; }
+    .card-qr-strip span { display:block; color:#64748b; font-size:11px; margin-top:3px; }
+    .card-qr-strip.visible { display:flex; }
     @media (max-width:900px) {
       .app { grid-template-columns:1fr; }
       .editor { max-height:none; }
-      .preview-wrap { padding:12px; }
-      .card { width:760px; }
+      .preview-wrap { padding:10px 10px 82px; }
+      .card { width:100%; border-radius:12px; }
       .actions { position:static; }
+      .read-only .preview-wrap { padding-bottom:82px; }
+      .mobile-bar { display:grid; position:fixed; bottom:0; left:0; right:0; z-index:20; grid-template-columns:1fr 1fr; gap:8px; padding:8px 10px max(8px,env(safe-area-inset-bottom)); background:rgba(255,255,255,.96); border-top:1px solid #dbe3ec; box-shadow:0 -8px 24px rgba(15,41,82,.12); backdrop-filter:blur(12px); }
+      .mobile-bar button { min-height:48px; border-radius:12px; }
+      .mobile-bar .pdf { background:linear-gradient(135deg,#2563eb,#1d4ed8); color:#fff; }
+      .mobile-bar .share { background:#102a43; color:#fff; }
+      .card-header { padding:18px 16px; gap:10px; }
+      .card-logo { width:52px; height:52px; flex-basis:52px; }
+      .card-header h2 { font-size:17px; }
+      .card-meta { font-size:12px; }
+      .card-body { padding:12px 10px 18px; }
+      th,td { padding:7px 6px; font-size:11px; }
+      .section-title { font-size:12px; }
+      .sig { font-size:11px; }
     }
     @media (max-width:480px) {
       .grid2,.actions { grid-template-columns:1fr; }
@@ -84,6 +103,7 @@
   <script src="./api-config.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" crossorigin="anonymous"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js" crossorigin="anonymous"></script>
 </head>
 <body>
   <div class="app">
@@ -111,14 +131,18 @@
       <label>ملاحظات</label><textarea id="notes">التشغيل مستقر بعد المعاينة الصباحية.</textarea>
       <div class="actions">
         <button class="clear" type="button" onclick="clearAll()">جديد</button>
-        <button class="download" type="button" onclick="downloadImage()">تحميل البطاقة PNG</button>
-        <button type="button" style="background:#7c3aed;color:#fff" onclick="generateQR()">توليد QR Code</button>
+        <button class="download" type="button" onclick="downloadPDF()">تحميل PDF</button>
+        <button type="button" style="background:#7c3aed;color:#fff" onclick="generateQR()">حفظ وإنشاء QR</button>
       </div>
       <div class="qr-box" id="qrBox"><div id="qrCanvas"></div><div id="qrInfo" style="font-size:12px;margin-top:8px"></div><div id="qrLink" style="font-size:12px;margin-top:8px;overflow-wrap:anywhere"></div></div>
     </aside>
 
     <main class="preview-wrap"><article class="card" id="reportCard"></article></main>
   </div>
+  <nav class="mobile-bar" aria-label="إجراءات التقرير">
+    <button class="pdf" type="button" onclick="downloadPDF()">تحميل PDF</button>
+    <button class="share" type="button" onclick="shareReport()">مشاركة التقرير</button>
+  </nav>
 
   <script>
     const REPORT_API_BASE = String(window.ELGHALLA_API_BASE || "").trim().replace(/\/+$/, "");
@@ -184,6 +208,7 @@
       document.getElementById("reportCard").innerHTML=`
         <header class="card-header"><img class="card-logo" src="./logo_elghalla.png" alt="شعار شركة الغلة"><div class="card-heading"><h2>${esc(company)}</h2><div class="card-meta">REF: ${esc(ref)} &nbsp; | &nbsp; ${esc(datetime)}</div></div></header>
         <div class="card-body"><div class="sig">${esc(sig)}</div>
+          <div class="card-qr-strip${currentReportUrl ? " visible" : ""}" id="cardQrStrip"><img id="cardQrImage" alt="رمز QR للتقرير"><div><strong>وصول مباشر للتقرير الكامل</strong><span>يمكن حفظ الرابط أو مسح الرمز مرة واحدة فقط</span></div></div>
           <div class="section-title">حالة الخطوط</div><table><colgroup><col style="width:20%"><col style="width:25%"><col style="width:55%"></colgroup><thead><tr><th>الخط</th><th>الحالة</th><th>الملاحظة</th></tr></thead><tbody>${linesHtml||`<tr><td colspan="3" class="empty">لا توجد خطوط</td></tr>`}</tbody></table>
           <div class="section-title">قسم الأعطال</div><table><colgroup><col style="width:12%"><col style="width:29%"><col style="width:39%"><col style="width:20%"></colgroup><thead><tr><th>الخط</th><th>العطل</th><th>الإجراء المنفذ</th><th>الحالة النهائية</th></tr></thead><tbody>${faultsHtml}</tbody></table>
           <div class="section-title">المهام غير المرتبطة بالأعطال</div><table><colgroup><col style="width:55%"><col style="width:45%"></colgroup><thead><tr><th>المهمة</th><th>ما تم إنجازه</th></tr></thead><tbody>${tasksHtml}</tbody></table>
@@ -203,6 +228,115 @@
       try { const s=JSON.parse(localStorage.getItem("elghalla-daily-report")); if(!s)return; if(s.company)company.value=s.company;if(/^GHL-\d{6}-(?:[A-Fa-f0-9]{32}|[A-Za-z0-9_-]{22})$/.test(s.ref||""))ref.value=s.ref;if(s.datetime)datetime.value=s.datetime;if(s.inspector)inspector.value=s.inspector;if(s.notes)notes.value=s.notes;if(s.lines)reportLines=s.lines;if(s.faults)faults=s.faults;if(s.tasks)tasks=s.tasks;if(s.parts)parts=s.parts; } catch(e){}
     }
     function clearAll(){ if(confirm("إزالة المعطيات وبدء تقرير جديد؟")){localStorage.removeItem("elghalla-daily-report");location.reload();} }
+    function syncCardQr() {
+      let qrUrl = getPaddedQRDataUrl();
+      const strip = document.getElementById("cardQrStrip");
+      const image = document.getElementById("cardQrImage");
+      if (!qrUrl && strip && image) {
+        const temp = document.createElement("div");
+        temp.style.position = "fixed";
+        temp.style.left = "-9999px";
+        document.body.appendChild(temp);
+        new QRCode(temp,{text:currentReportUrl || location.href,width:420,height:420,correctLevel:QRCode.CorrectLevel.L});
+        setTimeout(() => {
+          const source = temp.querySelector("canvas") || temp.querySelector("img");
+          if (source) {
+            const canvas = document.createElement("canvas");
+            canvas.width = canvas.height = 468;
+            const context = canvas.getContext("2d");
+            context.fillStyle = "#fff";
+            context.fillRect(0,0,468,468);
+            context.drawImage(source,24,24,420,420);
+            image.src = canvas.toDataURL("image/png");
+            strip.classList.add("visible");
+          }
+          temp.remove();
+        },100);
+        return;
+      }
+      if (strip && image && qrUrl) {
+        image.src = qrUrl;
+        strip.classList.add("visible");
+      }
+    }
+    async function downloadPDF(){
+      try {
+        if (!document.body.classList.contains("read-only") && !currentReportUrl) {
+          const generated = await generateQR(false);
+          if (!generated) return;
+        }
+        syncCardQr();
+        await Promise.all(Array.from(document.querySelectorAll("#reportCard img"), image => image.decode()));
+        const card = document.getElementById("reportCard");
+        const canvas = await html2canvas(card,{
+          scale:2,
+          useCORS:true,
+          backgroundColor:"#f8fafc",
+          width:card.scrollWidth,
+          height:card.scrollHeight,
+          windowWidth:Math.max(card.scrollWidth, 1000)
+        });
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({orientation:"portrait",unit:"mm",format:"a4",compress:true});
+        const pageWidth = pdf.internal.pageSize.getWidth();
+        const pageHeight = pdf.internal.pageSize.getHeight();
+        const margin = 5;
+        const usableWidth = pageWidth - margin * 2;
+        const sliceHeight = Math.floor(canvas.width * (pageHeight - margin * 2) / usableWidth);
+        let sourceY = 0;
+        let page = 0;
+        while (sourceY < canvas.height) {
+          if (page > 0) pdf.addPage();
+          const height = Math.min(sliceHeight, canvas.height - sourceY);
+          const pageCanvas = document.createElement("canvas");
+          pageCanvas.width = canvas.width;
+          pageCanvas.height = height;
+          pageCanvas.getContext("2d").drawImage(canvas,0,sourceY,canvas.width,height,0,0,canvas.width,height);
+          const imageHeight = height * usableWidth / canvas.width;
+          pdf.addImage(pageCanvas.toDataURL("image/jpeg",0.92),"JPEG",margin,margin,usableWidth,imageHeight,undefined,"FAST");
+          sourceY += height;
+          page++;
+        }
+        const filename = `ELGHALLA_${document.getElementById("ref").value||"rapport"}.pdf`;
+        const blob = pdf.output("blob");
+        const file = new File([blob],filename,{type:"application/pdf"});
+        if (navigator.canShare && navigator.canShare({files:[file]})) {
+          await navigator.share({files:[file],title:"تقرير ELGHALLA",text:"التقرير اليومي بصيغة PDF"});
+        } else {
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          link.href = url;
+          link.download = filename;
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          setTimeout(()=>URL.revokeObjectURL(url),30000);
+        }
+      } catch(error) {
+        alert("تعذر إنشاء ملف PDF. جرّب من متصفح حديث أو استخدم مشاركة التقرير.");
+        console.error(error);
+      }
+    }
+    async function shareReport(){
+      try {
+        if (!document.body.classList.contains("read-only") && !currentReportUrl) {
+          const generated = await generateQR(false);
+          if (!generated) return;
+        }
+        const shareUrl = currentReportUrl || location.href;
+        if (navigator.share) {
+          await navigator.share({title:`تقرير ELGHALLA — ${document.getElementById("ref").value}`,text:"فتح التقرير اليومي:",url:shareUrl});
+        } else {
+          await navigator.clipboard.writeText(shareUrl);
+          alert("تم نسخ رابط التقرير.");
+        }
+      } catch(error) {
+        if (!error || error.name !== "AbortError") {
+          alert("تعذر مشاركة التقرير.");
+          console.error(error);
+        }
+      }
+    }
     async function downloadImage(){
       try {
         if (!currentReportUrl) {
@@ -406,6 +540,7 @@
         const reportUrl = `${base}#r=${result.id}`;
         new QRCode(qrContainer, {text:reportUrl, width:420, height:420, correctLevel:QRCode.CorrectLevel.L});
         currentReportUrl = reportUrl;
+        setTimeout(syncCardQr, 100);
         if (showBox) {
           qrInfo.textContent = "التقرير محفوظ؛ هذا الرمز يحتوي رابطاً قصيراً فقط.";
           setTimeout(() => {
@@ -464,7 +599,9 @@
           if (response.status === 404) throw new Error("التقرير غير موجود أو حُذف.");
           if (!response.ok) throw new Error(`HTTP ${response.status}`);
           const result = await response.json();
+          currentReportUrl = location.href;
           applyReportPayload(result.report, false);
+          setTimeout(syncCardQr,150);
         } catch(error) {
           const message = error instanceof Error && error.message.startsWith("التقرير غير موجود")
             ? error.message
