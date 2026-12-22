@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>تقرير ELGHALLا اليومي</title>
+  <title>تقرير ELGHALLA اليومي</title>
   <style>
     :root {
       --navy:#102a43; --navy-2:#173f67; --blue:#2563eb; --cyan:#38bdf8;
@@ -266,16 +266,57 @@
           if (!generated) return;
         }
         syncCardQr();
-        await Promise.all(Array.from(document.querySelectorAll("#reportCard img"), image => image.decode()));
-        const card = document.getElementById("reportCard");
+        await new Promise(resolve => setTimeout(resolve,150));
+        await Promise.all(Array.from(document.querySelectorAll("#reportCard img"), image =>
+          image.decode().catch(() => undefined)
+        ));
+        const sourceCard = document.getElementById("reportCard");
+        const card = sourceCard.cloneNode(true);
+        card.removeAttribute("id");
+        card.style.cssText = [
+          "position:absolute",
+          "left:-1200px",
+          "top:0",
+          "width:794px",
+          "max-width:none",
+          "direction:rtl",
+          "background:#f8fafc",
+          "border:1px solid #bac5d3",
+          "border-radius:16px",
+          "overflow:hidden",
+          "font-family:'Segoe UI',Tahoma,Arial,sans-serif",
+          "font-size:12px",
+          "line-height:1.55"
+        ].join(";");
+        card.querySelectorAll("th,td").forEach(cell => {
+          cell.style.padding = "8px";
+          cell.style.fontSize = "11px";
+          cell.style.lineHeight = "1.45";
+        });
+        card.querySelectorAll(".section-title").forEach(title => {
+          title.style.fontSize = "13px";
+          title.style.padding = "8px 10px";
+        });
+        const header = card.querySelector(".card-header");
+        if (header) {
+          header.style.padding = "20px 24px";
+          const heading = header.querySelector("h2");
+          if (heading) heading.style.fontSize = "24px";
+        }
+        document.body.appendChild(card);
+        await Promise.all(Array.from(card.querySelectorAll("img"), image =>
+          image.decode().catch(() => undefined)
+        ));
+
         const canvas = await html2canvas(card,{
           scale:2,
           useCORS:true,
           backgroundColor:"#f8fafc",
           width:card.scrollWidth,
           height:card.scrollHeight,
-          windowWidth:Math.max(card.scrollWidth, 1000)
+          windowWidth:card.scrollWidth
         });
+        card.remove();
         const { jsPDF } = window.jspdf;
         const pdf = new jsPDF({orientation:"portrait",unit:"mm",format:"a4",compress:true});
         const pageWidth = pdf.internal.pageSize.getWidth();
@@ -299,19 +340,14 @@
         }
         const filename = `ELGHALLA_${document.getElementById("ref").value||"rapport"}.pdf`;
         const blob = pdf.output("blob");
-        const file = new File([blob],filename,{type:"application/pdf"});
-        if (navigator.canShare && navigator.canShare({files:[file]})) {
-          await navigator.share({files:[file],title:"تقرير ELGHALLA",text:"التقرير اليومي بصيغة PDF"});
-        } else {
-          const url = URL.createObjectURL(blob);
-          const link = document.createElement("a");
-          link.href = url;
-          link.download = filename;
-          document.body.appendChild(link);
-          link.click();
-          link.remove();
-          setTimeout(()=>URL.revokeObjectURL(url),30000);
-        }
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(()=>URL.revokeObjectURL(url),30000);
       } catch(error) {
         alert("تعذر إنشاء ملف PDF. جرّب من متصفح حديث أو استخدم مشاركة التقرير.");
         console.error(error);
