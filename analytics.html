@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>لوحة موثوقية الصيانة | ELGHALLA</title>
+  <style>
+    :root { font-family: "Segoe UI",Tahoma,Arial,sans-serif; color:#172554; background:#f1f5f9; }
+    * { box-sizing:border-box; }
+    body { margin:0; }
+    button,input,select,textarea { font:inherit; }
+    button { border:0; border-radius:10px; background:#174873; color:#fff; padding:10px 15px; font-weight:750; cursor:pointer; }
+    button:disabled { cursor:not-allowed; opacity:.55; }
+    input,select,textarea { width:100%; border:1px solid #cbd5e1; border-radius:9px; padding:9px 10px; background:#fff; color:#172554; }
+    label { display:block; margin-bottom:5px; color:#475569; font-size:12px; font-weight:700; }
+    a { color:#075985; font-weight:700; }
+    .top { background:linear-gradient(120deg,#0b1f35,#174873); color:#fff; padding:22px max(18px,calc((100vw - 1260px)/2)); border-bottom:4px solid #38bdf8; }
+    .top-inner { max-width:1260px; margin:auto; display:flex; align-items:center; justify-content:space-between; gap:15px; }
+    h1 { margin:0; font-size:24px; }
+    .subtitle { margin:6px 0 0; color:#cbd5e1; font-size:13px; }
+    .top a { color:#e0f2fe; }
+    main { max-width:1260px; margin:18px auto 50px; padding:0 16px; }
+    .panel { background:#fff; border:1px solid #dbe3ec; border-radius:15px; padding:16px; margin-bottom:15px; box-shadow:0 5px 16px rgba(15,41,82,.045); }
+    .panel h2 { margin:0 0 12px; font-size:17px; color:#173f67; }
+    .auth-grid,.filters,.manager-grid,.diagnosis-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; align-items:end; }
+    .toolbar { display:flex; flex-wrap:wrap; align-items:end; gap:10px; }
+    .toolbar > div { min-width:145px; }
+    .status { color:#475569; font-size:13px; }
+    .status.error { color:#b91c1c; }
+    .status.ok { color:#15803d; }
+    .grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
+    .metric { padding:15px; border-radius:13px; border:1px solid #dbeafe; background:linear-gradient(145deg,#fff,#f0f9ff); min-height:100px; }
+    .metric-label { color:#526174; font-size:12px; font-weight:700; }
+    .metric-value { margin-top:9px; color:#123b60; font-size:25px; font-weight:850; direction:ltr; text-align:right; }
+    .metric-note { margin-top:4px; color:#64748b; font-size:11px; }
+    .two-col { display:grid; grid-template-columns:1fr 1fr; gap:15px; }
+    .bar-row { display:grid; grid-template-columns:minmax(110px,1.1fr) 2fr 75px; gap:10px; align-items:center; margin:10px 0; font-size:12px; }
+    .bar-track { height:12px; overflow:hidden; border-radius:99px; background:#e2e8f0; }
+    .bar-fill { height:100%; min-width:2px; border-radius:99px; background:linear-gradient(90deg,#38bdf8,#174873); }
+    .scroll { overflow-x:auto; }
+    table { width:100%; border-collapse:collapse; min-width:620px; }
+    th,td { padding:9px 8px; border-bottom:1px solid #e2e8f0; text-align:right; vertical-align:top; font-size:12px; }
+    th { background:#f1f5f9; color:#334155; font-weight:800; }
+    td small { display:block; margin-top:3px; color:#64748b; }
+    .badge { display:inline-block; padding:3px 8px; border-radius:99px; background:#e0f2fe; color:#075985; font-weight:750; white-space:nowrap; }
+    .muted { color:#64748b; font-size:12px; }
+    .notice { border-right:4px solid #38bdf8; padding:9px 12px; color:#475569; background:#f0f9ff; border-radius:7px; font-size:12px; line-height:1.7; }
+    .cards-list { display:grid; gap:10px; }
+    .case { padding:12px; border:1px solid #e2e8f0; border-radius:11px; background:#fbfdff; }
+    .case p { margin:7px 0; line-height:1.65; font-size:13px; }
+    .case-actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+    .secondary { background:#e2e8f0; color:#173f67; }
+    .danger { background:#b91c1c; }
+    .pagination { display:flex; justify-content:center; align-items:center; gap:10px; margin-top:12px; }
+    .empty { padding:15px; text-align:center; color:#64748b; }
+    .row { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+    .row button { align-self:end; }
+    .hidden { display:none !important; }
+    @media(max-width:850px) {
+      .grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .two-col { grid-template-columns:1fr; }
+    }
+    @media(max-width:600px) {
+      .top-inner { align-items:flex-start; flex-direction:column; }
+      .auth-grid,.manager-grid,.diagnosis-grid,.row,.filters { grid-template-columns:1fr; }
+      .grid { gap:8px; }
+      .metric { min-height:88px; padding:11px; }
+      .metric-value { font-size:20px; }
+      main { margin-top:10px; padding:0 10px; }
+    }
+  </style>
+  <script src="./api-config.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <div>
+        <h1>لوحة موثوقية الصيانة</h1>
+        <p class="subtitle">SARL PLASTIQUE EL-GHALLA · مؤشرات الصيانة وموثوقية خطوط الإنتاج</p>
+      </div>
+      <a href="./index.html">العودة إلى التقرير اليومي</a>
+    </div>
+  </header>
+  <main>
+    <section class="panel">
+      <h2>دخول المسؤولين</h2>
+      <div class="auth-grid">
+        <div><label for="adminToken">رمز عرض التحليلات</label><input id="adminToken" type="password" autocomplete="off" placeholder="Secret: ADMIN_TOKEN"></div>
+        <div><label for="managerToken">رمز اعتماد الحالات</label><input id="managerToken" type="password" autocomplete="off" placeholder="Secret: MANAGER_TOKEN"></div>
+      </div>
+      <div class="toolbar" style="margin-top:11px">
+        <button id="connectBtn" type="button">اتصال آمن وتحميل اللوحة</button>
+        <span id="connectionStatus" class="status">الرموز تبقى في ذاكرة الصفحة ولا تُحفظ في التخزين المحلي.</span>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="toolbar">
+        <div><label for="period">الفترة</label><select id="period"><option value="week">أسبوعي</option><option value="month" selected>شهري</option><option value="year">سنوي</option></select></div>
+        <button id="refreshBtn" type="button" class="secondary">تحديث المؤشرات</button>
+        <span id="periodLabel" class="muted"></span>
+      </div>
+    </section>
+
+    <section id="dashboard" class="hidden">
+      <div id="metrics" class="grid panel"></div>
+      <div class="two-col">
+        <section class="panel"><h2>مقارنة الخطوط والأصول</h2><div id="lineComparison" class="scroll"></div></section>
+        <section class="panel"><h2>اتجاه الأعطال والتوقف</h2><div id="trend"></div></section>
+      </div>
+      <div class="two-col">
+        <section class="panel"><h2>الأسباب الأكثر تكرارًا</h2><div id="causes" class="scroll"></div></section>
+        <section class="panel"><h2>أعطال متكررة على الأصل/السبب</h2><div id="recurring" class="cards-list"></div></section>
+      </div>
+      <section class="panel">
+        <h2>إشارات تكرار الإجراءات</h2>
+        <p class="notice">تكرار الإجراء على الأصل والسبب نفسيهما إشارة تستحق المراجعة، وليس إثباتًا أن الحل غير فعّال أو أنه سبب العطل.</p>
+        <div id="solutions" class="cards-list" style="margin-top:10px"></div>
+      </section>
+      <section class="panel">
+        <h2>ملخص مساعد موثّق</h2>
+        <div id="assistantSummary" class="cards-list"><div class="empty">اتصل لتحميل الملخص.</div></div>
+      </section>
+      <section class="panel">
+        <h2>التقارير الأصلية · استعراض وتصدير</h2>
+        <div class="filters">
+          <div><label for="filterFrom">من تاريخ إنشاء التقرير</label><input id="filterFrom" type="date"></div>
+          <div><label for="filterTo">إلى تاريخ إنشاء التقرير</label><input id="filterTo" type="date"></div>
+          <div><label for="filterLine">الخط/الأصل (اسم أو رمز)</label><input id="filterLine" placeholder="مثال: 5 أو LINE-05"></div>
+          <div><label for="filterCause">رمز السبب</label><select id="filterCause"><option value="">كل الأسباب</option><option>MECHANICAL</option><option>ELECTRICAL</option><option>AUTOMATION</option><option>PNEUMATIC</option><option>HYDRAULIC</option><option>PROCESS</option><option>OTHER</option></select></div>
+          <div><label for="filterStatus">الحالة النهائية</label><select id="filterStatus"><option value="">كل الحالات</option><option>تم الانتهاء</option><option>قيد المعالجة</option><option>غير معروف</option></select></div>
+          <div class="toolbar"><button id="filterBtn" type="button">تطبيق الفلاتر</button><button id="exportBtn" type="button" class="secondary">تصدير CSV</button></div>
+        </div>
+        <div id="reportsTable" class="scroll" style="margin-top:13px"></div>
+        <div class="pagination"><button id="previousPage" class="secondary" type="button">السابق</button><span id="pageLabel" class="muted">—</span><button id="nextPage" class="secondary" type="button">التالي</button></div>
+      </section>
+      <section class="panel">
+        <h2>اعتماد الحالات قبل استخدامها في التشخيص</h2>
+        <p class="notice">تعرض القائمة الحالات المكتملة التي لديها وصف وإجراء. لا تُستخدم الحالة في الاقتراحات إلا بعد اعتماد المسؤول، وكل اعتماد يسجل في audit_log.</p>
+        <div id="reviewQueue" class="cards-list" style="margin-top:10px"></div>
+      </section>
+      <section class="panel">
+        <h2>البحث عن حالة معتمدة مشابهة</h2>
+        <div class="diagnosis-grid">
+          <div><label for="diagnosisAsset">رمز الأصل (اختياري)</label><input id="diagnosisAsset" placeholder="مثال: LINE-05"></div>
+          <div><label for="diagnosisCause">سبب العطل (اختياري)</label><select id="diagnosisCause"><option value="">غير محدد</option><option value="MECHANICAL">ميكانيكي</option><option value="ELECTRICAL">كهربائي</option><option value="AUTOMATION">تحكم وأتمتة</option><option value="PNEUMATIC">هوائي</option><option value="HYDRAULIC">هيدروليكي</option><option value="PROCESS">عملية إنتاج</option><option value="OTHER">أخرى</option></select></div>
+          <div style="grid-column:1/-1"><label for="diagnosisDescription">وصف العطل الحالي</label><textarea id="diagnosisDescription" rows="3" maxlength="2000" placeholder="اكتب الأعراض أو وصف العطل"></textarea></div>
+        </div>
+        <button id="diagnoseBtn" type="button" style="margin-top:10px">ابحث في الحالات المعتمدة فقط</button>
+        <div id="diagnosisResults" class="cards-list" style="margin-top:12px"></div>
+      </section>
+    </section>
+  </main>
+  <script>
+    const API_BASE = String(window.ELGHALLA_API_BASE || "").replace(/\/+$/, "");
+    let adminToken = "";
+    let managerToken = "";
+    let reportsPage = 1;
+    let reportsPageData = [];
+    let totalReportPages = 0;
+    let activeFilters = {};
+    const $ = id => document.getElementById(id);
+    const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g,
+      char => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[char]));
+    const numberText = value => value === null || value === undefined
+      ? "غير متاح" : new Intl.NumberFormat("ar-DZ",{maximumFractionDigits:1}).format(value);
+    const setStatus = (text, type = "") => {
+      $("connectionStatus").textContent = text;
+      $("connectionStatus").className = `status ${type}`;
+    };
+    function reportLink(url, ref) {
+      return `<a href="${escapeHtml(url)}" target="_blank" rel="noopener">${escapeHtml(ref || "فتح التقرير")}</a>`;
+    }
+    async function api(path, options = {}, token = adminToken) {
+      if (!API_BASE) throw new Error("رابط API غير مضبوط في api-config.js");
+      const headers = new Headers(options.headers || {});
+      headers.set("Authorization", `Bearer ${token}`);
+      if (options.body) headers.set("Content-Type","application/json");
+      const response = await fetch(`${API_BASE}${path}`,{...options,headers});
+      const body = await response.json();
+      if (!response.ok) throw new Error(body.error || `HTTP ${response.status}`);
+      return body;
+    }
+    function renderMetrics(metrics, previous) {
+      const values = [
+        ["التقارير",metrics.reportCount,`مقابل ${numberText(previous.reportCount)} سابقًا`],
+        ["الأعطال",metrics.faultCount,`مقابل ${numberText(previous.faultCount)} سابقًا`],
+        ["التوقف المعروف (دقيقة)",metrics.downtimeMinutes,`${numberText(metrics.knownDowntimeCount)} عطل بمدة مسجلة`],
+        ["MTTR الإصلاح (دقيقة)",metrics.mttrMinutes,`${numberText(metrics.repairCount)} سجلًا بزمن إصلاح`],
+        ["Median زمن الإصلاح",metrics.medianRepairMinutes,"الدقائق، للحالات ذات وقتي الإصلاح"],
+        ["P90 زمن الإصلاح",metrics.p90RepairMinutes,"الدقائق، للحالات ذات وقتي الإصلاح"],
+        ["MTBF (دقيقة)",metrics.mtbfMinutes,metrics.mtbfMinutes === null ? "غير متاح لغياب بيانات تشغيل موثوقة" : "حسب بيانات التشغيل المتاحة"],
+        ["التوافر",metrics.availabilityPercent === null ? null : `${numberText(metrics.availabilityPercent)}%`,
+          metrics.availabilityPercent === null ? "غير متاح لغياب بيانات تشغيل موثوقة" : "حسب بيانات التشغيل المتاحة"]
+      ];
+      $("metrics").innerHTML = values.map(([label,value,note]) =>
+        `<div class="metric"><div class="metric-label">${escapeHtml(label)}</div><div class="metric-value">${typeof value === "string" ? escapeHtml(value) : numberText(value)}</div><div class="metric-note">${escapeHtml(note)}</div></div>`
+      ).join("");
+    }
+    function renderTable(container, headers, rows, emptyText) {
+      if (!rows.length) { $(container).innerHTML = `<div class="empty">${escapeHtml(emptyText)}</div>`; return; }
+      $(container).innerHTML = `<table><thead><tr>${headers.map(header => `<th>${escapeHtml(header)}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table>`;
+    }
+    function renderOverview(data) {
+      $("dashboard").classList.remove("hidden");
+      $("periodLabel").textContent = `${data.period.start.slice(0,10)} — ${data.period.end_exclusive.slice(0,10)} (نهاية غير شاملة)`;
+      renderMetrics(data.metrics,data.previous_metrics);
+      renderTable("lineComparison",["الخط/الأصل","الأعطال (حالي/سابق)","التوقف الحالي/السابق (دقيقة)"],
+        data.line_comparison.map(row => `<tr><td>${escapeHtml(row.asset_name)}<small>${escapeHtml(row.asset_code)}</small></td><td>${numberText(row.fault_count)} / ${numberText(row.previous_fault_count)}</td><td>${numberText(row.downtime_minutes)} / ${numberText(row.previous_downtime_minutes)}</td></tr>`),
+        "لا توجد أعطال مسجلة في هذه الفترة.");
+      const maxFaults = Math.max(1,...data.trend.map(row => Number(row.fault_count)));
+      $("trend").innerHTML = data.trend.length ? data.trend.map(row =>
+        `<div class="bar-row"><span>${escapeHtml(row.bucket)}</span><div class="bar-track"><div class="bar-fill" style="width:${Math.max(1,Number(row.fault_count)*100/maxFaults)}%"></div></div><strong>${numberText(row.fault_count)} عطل</strong><small>${numberText(row.downtime_minutes)} دقيقة</small></div>`
+      ).join("") : `<div class="empty">لا توجد بيانات اتجاه للفترة.</div>`;
+      renderTable("causes",["رمز السبب","الأعطال","التوقف (دقيقة)"],
+        data.causes.map(row => `<tr><td>${escapeHtml(row.label_ar || row.cause_code || "غير مصنف")}<small>${escapeHtml(row.cause_code || "")}</small></td><td>${numberText(row.fault_count)}</td><td>${numberText(row.downtime_minutes)}</td></tr>`),
+        "لم تُصنف أسباب الأعطال في الفترة.");
+      $("recurring").innerHTML = data.recurring_failures.length ? data.recurring_failures.map(row =>
+        `<article class="case"><strong>${escapeHtml(row.asset_name)}</strong> · ${escapeHtml(row.cause_code || "سبب غير مصنف")}<p>${escapeHtml(row.failure_mode || "العطل نفسه/السبب تكرر")} · ${numberText(row.fault_count)} مرات · ${numberText(row.downtime_minutes)} دقيقة</p><div class="case-actions">${row.reportLinks.map(link => reportLink(link.url,link.report_id)).join(" ")}</div></article>`
+      ).join("") : `<div class="empty">لا توجد مجموعات أعطال متكررة (مرتان فأكثر) بهذه البيانات.</div>`;
+      $("solutions").innerHTML = data.solution_signals.length ? data.solution_signals.map(row =>
+        `<article class="case"><strong>${escapeHtml(row.asset_name)}</strong> · ${escapeHtml(row.cause_code || "سبب غير مصنف")}<p>${escapeHtml(row.action_taken)}<br>تكرر الإجراء ${numberText(row.use_count)} مرة؛ إغلاق موحد ${numberText(row.completed_percent)}%.</p><small>${escapeHtml(row.interpretation)}</small><div class="case-actions">${row.reportLinks.map(link => reportLink(link.url,link.report_id)).join(" ")}</div></article>`
+      ).join("") : `<div class="empty">لا توجد إجراءات متكررة كفاية للمقارنة.</div>`;
+    }
+    async function loadAssistantSummary() {
+      const summary = await api(`/api/assistant/summary?period=${encodeURIComponent($("period").value)}`);
+      $("assistantSummary").innerHTML = `<div class="notice">${summary.summary.map(escapeHtml).join("<br>")}<br>مستوى كفاية الأدلة: <strong>${escapeHtml(summary.confidence)}</strong> (${numberText(summary.verified_case_count)} حالة معتمدة).</div><div class="case-actions">${summary.source_links.map(item => reportLink(item.report_url,item.report_ref)).join(" ")}</div>`;
+    }
+    async function loadReports(page = reportsPage) {
+      reportsPage = page;
+      const query = new URLSearchParams({page:String(page),page_size:"20"});
+      for (const [key,value] of Object.entries(activeFilters)) if (value) query.set(key,value);
+      const result = await api(`/api/reports?${query}`);
+      reportsPageData = result.data;
+      totalReportPages = result.pagination.total_pages;
+      $("pageLabel").textContent = `صفحة ${numberText(page)} من ${numberText(totalReportPages)} · ${numberText(result.pagination.total)} تقرير`;
+      $("previousPage").disabled = page <= 1;
+      $("nextPage").disabled = page >= totalReportPages;
+      renderTable("reportsTable",["المرجع والتاريخ","المبلّغ","الخطوط","الأعطال","التوقف المعروف"],
+        reportsPageData.map(row => `<tr><td>${reportLink(row.report_url,row.ref)}<small>${escapeHtml(row.created_at)}</small></td><td>${escapeHtml(row.reported_by || "غير مسجل")}</td><td>${escapeHtml(row.checked_lines || "—")}</td><td>${numberText(row.fault_count)}</td><td>${numberText(row.downtime_minutes)}</td></tr>`),
+        "لا توجد تقارير تطابق الفلاتر.");
+    }
+    async function loadReviewQueue() {
+      if (!managerToken) { $("reviewQueue").innerHTML = `<div class="empty">أدخل رمز المسؤول لتحميل قائمة الاعتماد.</div>`; return; }
+      const result = await api("/api/manager/fault-events/pending",{method:"GET"},managerToken);
+      $("reviewQueue").innerHTML = result.data.length ? result.data.map(item =>
+        `<article class="case"><strong>${escapeHtml(item.asset_label)} · ${escapeHtml(item.cause_code || "سبب غير مصنف")}</strong><p>${escapeHtml(item.description)}</p><p><b>الإجراء المقترح في التقرير:</b> ${escapeHtml(item.action_taken)}</p><div class="case-actions">${reportLink(item.report_url,item.report_ref)}<button data-verify="${escapeHtml(item.fault_event_id)}" type="button">اعتماد الحالة</button></div></article>`
+      ).join("") : `<div class="empty">لا توجد حالات مكتملة بانتظار الاعتماد.</div>`;
+    }
+    async function loadDashboard() {
+      if (!adminToken) { setStatus("أدخل رمز ADMIN_TOKEN أولًا.","error"); return; }
+      setStatus("جارٍ تحميل البيانات المحمية…");
+      try {
+        const overview = await api(`/api/analytics/overview?period=${encodeURIComponent($("period").value)}`);
+        renderOverview(overview);
+        await Promise.all([loadReports(1),loadAssistantSummary()]);
+        if (managerToken) await loadReviewQueue();
+        setStatus("تم تحميل البيانات بنجاح.", "ok");
+      } catch(error) {
+        setStatus(`تعذر تحميل اللوحة: ${error.message}`,"error");
+      }
+    }
+    function applyFilters() {
+      activeFilters = {
+        from:$("filterFrom").value,
+        to:$("filterTo").value,
+        line:$("filterLine").value.trim(),
+        cause_code:$("filterCause").value,
+        status:$("filterStatus").value
+      };
+      loadReports(1).catch(error => setStatus(`تعذر تحميل التقارير: ${error.message}`,"error"));
+    }
+    function csvValue(value) {
+      let text = String(value ?? "");
+      if (/^[\s]*[=+\-@]/.test(text)) text = `'${text}`;
+      return `"${text.replace(/"/g,'""')}"`;
+    }
+    async function exportReports() {
+      const query = new URLSearchParams({page:"1",page_size:"100"});
+      for (const [key,value] of Object.entries(activeFilters)) if (value) query.set(key,value);
+      const firstPage = await api(`/api/reports?${query}`);
+      if (firstPage.pagination.total_pages > 100) {
+        throw new Error("التصدير محدود بـ 10,000 تقرير؛ ضيّق الفترة أو الفلاتر.");
+      }
+      const exportRows = [...firstPage.data];
+      for (let page = 2; page <= firstPage.pagination.total_pages; page++) {
+        query.set("page",String(page));
+        const result = await api(`/api/reports?${query}`);
+        exportRows.push(...result.data);
+      }
+      const columns = ["ref","created_at","reported_by","checked_lines","fault_count","downtime_minutes"];
+      const lines = [columns.join(","),...exportRows.map(row => columns.map(key => csvValue(row[key])).join(","))];
+      const blob = new Blob(["\uFEFF",lines.join("\r\n")],{type:"text/csv;charset=utf-8"});
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = `ELGHALLA_reports_${$("period").value}.csv`;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href),1000);
+    }
+    async function runDiagnosis() {
+      const description = $("diagnosisDescription").value.trim();
+      const result = await api("/api/assistant/diagnose",{method:"POST",body:JSON.stringify({
+        asset_code:$("diagnosisAsset").value.trim() || null,
+        cause_code:$("diagnosisCause").value || null,
+        description
+      })});
+      $("diagnosisResults").innerHTML = result.suggestions.length
+        ? `<div class="notice">${escapeHtml(result.notice)}</div>${result.suggestions.map(item =>
+          `<article class="case"><strong>${escapeHtml(item.asset_label)} · ${escapeHtml(item.cause_code || "سبب غير مصنف")}</strong><p><b>العطل السابق:</b> ${escapeHtml(item.previous_failure)}</p><p><b>الإجراء في الحالة المعتمدة:</b> ${escapeHtml(item.verified_action)}</p><div class="case-actions"><span class="badge">ثقة التشابه ${numberText(item.confidence*100)}%</span>${escapeHtml(item.matched_signals.join(" · "))}${reportLink(item.source.report_url,item.source.report_ref)}</div></article>`
+        ).join("")}`
+        : `<div class="notice">${escapeHtml(result.notice)}</div>`;
+    }
+    $("connectBtn").addEventListener("click",async () => {
+      managerToken = $("managerToken").value.trim();
+      adminToken = $("adminToken").value.trim() || managerToken;
+      await loadDashboard();
+      if (managerToken) {
+        try { await loadReviewQueue(); }
+        catch(error) { setStatus(`تعذر تحميل قائمة المسؤول: ${error.message}`,"error"); }
+      }
+    });
+    $("refreshBtn").addEventListener("click",loadDashboard);
+    $("period").addEventListener("change",loadDashboard);
+    $("filterBtn").addEventListener("click",applyFilters);
+    $("exportBtn").addEventListener("click",() => exportReports()
+      .catch(error => setStatus(`تعذر التصدير: ${error.message}`,"error")));
+    $("previousPage").addEventListener("click",() => loadReports(Math.max(1,reportsPage-1)));
+    $("nextPage").addEventListener("click",() => loadReports(Math.min(totalReportPages,reportsPage+1)));
+    $("diagnoseBtn").addEventListener("click",() => runDiagnosis()
+      .catch(error => $("diagnosisResults").innerHTML = `<div class="status error">${escapeHtml(error.message)}</div>`));
+    $("reviewQueue").addEventListener("click",async event => {
+      const button = event.target.closest("[data-verify]");
+      if (!button) return;
+      button.disabled = true;
+      try {
+        await api("/api/manager/fault-verification",{method:"POST",body:JSON.stringify({
+          fault_event_id:button.dataset.verify,verified:true
+        })},managerToken);
+        await Promise.all([loadReviewQueue(),loadAssistantSummary()]);
+        setStatus("تم اعتماد الحالة؛ أصبحت مؤهلة للاسترجاع مع رابط المصدر.","ok");
+      } catch(error) {
+        button.disabled = false;
+        setStatus(`تعذر اعتماد الحالة: ${error.message}`,"error");
+      }
+    });
+  </script>
+</body>
+</html>

@@ -21,6 +21,7 @@
     .editor h1 { margin:0 0 6px; color:#fff; font-size:24px; letter-spacing:-.2px; }
     .editor h1::before { content:""; display:block; width:42px; height:4px; border-radius:99px; background:var(--cyan); margin-bottom:10px; }
     .editor-intro { margin:0 0 18px; color:#bfdbfe; font-size:13px; line-height:1.6; }
+    .analytics-link { display:inline-block; margin:0 0 16px; color:#bae6fd; font-size:12px; font-weight:800; }
     .editor-section { margin-top:20px; padding-top:16px; border-top:1px solid rgba(255,255,255,.12); }
     .editor-section h2 { display:flex; align-items:center; gap:8px; margin:0 0 10px; font-size:15px; color:#fff; }
     .editor-section h2::before { content:""; width:7px; height:7px; flex:0 0 7px; border-radius:50%; background:var(--cyan); }
@@ -42,6 +43,10 @@
     .row-box { border:1px solid rgba(203,213,225,.2); border-radius:13px; padding:10px; margin-bottom:9px; background:rgba(255,255,255,.08); }
     .line-grid { display:grid; grid-template-columns:1fr 112px 34px; gap:7px; }
     .detail-grid { display:grid; grid-template-columns:1fr 100px 34px; gap:7px; }
+    .timing-details { margin-top:8px; padding:8px 10px; border:1px solid rgba(186,230,253,.25); border-radius:10px; background:rgba(255,255,255,.045); }
+    .timing-details summary { color:#dbeafe; cursor:pointer; font-size:12px; font-weight:700; }
+    .time-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px; }
+    .time-grid label { font-size:11px; }
     button { border:0; border-radius:9px; padding:10px 12px; cursor:pointer; font:700 13px "Segoe UI", Tahoma, Arial, sans-serif; transition:.16s ease; }
     button:hover { filter:brightness(1.08); }
     button:active { transform:translateY(0); }
@@ -72,6 +77,7 @@
     td { font-size:13px; }
     .technician-cell { text-align:center; }
     .technician-badge { display:inline-block; max-width:100%; padding:4px 9px; border:1px solid #7dd3fc; border-radius:999px; background:linear-gradient(135deg,#f0f9ff,#e0f2fe); color:#173f67; font-weight:800; overflow-wrap:anywhere; }
+    .event-time { display:block; margin-top:3px; color:#64748b; font-size:10px; line-height:1.4; }
     .active,.desactive { text-align:center; font-weight:bold; }
     .active { background:#dcfce7; color:var(--success); }
     .desactive { background:#fee2e2; color:var(--danger); }
@@ -123,7 +129,7 @@
       .sig { font-size:11px; }
     }
     @media (max-width:480px) {
-      .grid2,.actions { grid-template-columns:1fr; }
+      .grid2,.actions,.time-grid { grid-template-columns:1fr; }
       .line-grid { grid-template-columns:1fr 110px 34px; }
       .preview-wrap { justify-content:flex-start; }
     }
@@ -138,12 +144,14 @@
     <aside class="editor">
       <h1>إعداد التقرير اليومي</h1>
       <p class="editor-intro">املأ بيانات التدخل، وسيظهر التقرير مباشرة في المعاينة. تُحفظ مسودتك تلقائياً على هذا الجهاز.</p>
+      <a class="analytics-link" href="./analytics.html">لوحة المؤشرات للمسؤولين ←</a>
       <div class="grid2">
         <div><label for="ref">المرجع (ثابت)</label><input id="ref" class="reference-input" readonly aria-readonly="true" title="مرجع تلقائي غير قابل للتعديل" /></div>
         <div><label for="datetime">التاريخ والوقت</label><input id="datetime" value="30/11/2026 08:15" /></div>
       </div>
       <label for="company">اسم المؤسسة</label><input id="company" value="SARL - PLASTIQUE- ELGHALLA" />
       <div class="field-label" id="leadLabel">مسؤول الصيانة</div><div class="fixed-lead" role="note" aria-labelledby="leadLabel">B.BENSBAA</div>
+      <label for="reportedBy">المبلّغ عن التدخل (اختياري)</label><input id="reportedBy" autocomplete="name" />
 
       <section class="editor-section">
         <h2>حالة خطوط الإنتاج</h2>
@@ -199,13 +207,56 @@
       {line:"5",status:"DESACTIVE",observation:"Stop on wooden triangles path"},
       {line:"Granulé",status:"ACTIVE",observation:""},{line:"Mondra",status:"ACTIVE",observation:""},{line:"Fil",status:"ACTIVE",observation:""}
     ];
-    let faults = [{ligne:"5",panne:"توقف على مسار المثلثات الخشبية",action:"ضبط مفتاح النهاية على مسار تحرك المثلثات واختبار التشغيل",status:"تم الانتهاء",technicians:""}];
+    let faults = [{ligne:"5",panne:"توقف على مسار المثلثات الخشبية",action:"ضبط مفتاح النهاية على مسار تحرك المثلثات واختبار التشغيل",status:"تم الانتهاء",technicians:"",downtime_minutes:null,cause_code:""}];
     let tasks = [{task:"فحص التغذية والتوصيلات الكهربائية",done:"تم الانتهاء",technicians:""}];
     let parts = [{name:"Limit Switch",specs:"24VDC / IP67",qty:"02"}];
     let qrSummaryOnly = false;
     let currentReportUrl = "";
 
     const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+
+    function parseLegacyDowntime(value) {
+      const match = /^\s*(\d+)\s*(?:(?:min(?:ute)?s?)|m|دقائق?|دقيقة)?\s*$/i.exec(String(value ?? ""));
+      if (!match) return null;
+      const minutes = Number(match[1]);
+      return Number.isSafeInteger(minutes) ? minutes : null;
+    }
+
+    function getDowntimeMinutes(fault) {
+      if (Number.isSafeInteger(fault.downtime_minutes) && fault.downtime_minutes >= 0) {
+        return fault.downtime_minutes;
+      }
+      return parseLegacyDowntime(fault.downtime);
+    }
+
+    function formatDowntime(fault) {
+      const minutes = getDowntimeMinutes(fault);
+      if (minutes !== null) return `${minutes} دقيقة`;
+      return typeof fault.downtime === "string" && fault.downtime.trim()
+        ? fault.downtime.trim() : "-";
+    }
+
+    function toLocalDateTime(value) {
+      if (!value) return "";
+      const date = new Date(value);
+      if (!Number.isFinite(date.getTime())) return "";
+      return new Date(date.getTime() - date.getTimezoneOffset() * 60000)
+        .toISOString().slice(0,16);
+    }
+
+    function toIsoDateTime(value) {
+      if (!value) return null;
+      const date = new Date(value);
+      return Number.isFinite(date.getTime()) ? date.toISOString() : null;
+    }
+
+    function formatDateTime(value) {
+      if (!value) return "";
+      const date = new Date(value);
+      return Number.isFinite(date.getTime())
+        ? new Intl.DateTimeFormat("ar-DZ",{dateStyle:"short",timeStyle:"short"}).format(date)
+        : "";
+    }
 
     function createDraftReference(){
       const now = new Date();
@@ -221,19 +272,64 @@
         <select aria-label="حالة الخط" onchange="reportLines[${i}].status=this.value;updateCard();save()"><option ${x.status === "ACTIVE" ? "selected" : ""}>ACTIVE</option><option ${x.status === "DESACTIVE" ? "selected" : ""}>DESACTIVE</option></select>
         <button class="remove" type="button" aria-label="حذف الخط" onclick="reportLines.splice(${i},1);renderEditors();updateCard();save()">×</button>
         <textarea style="grid-column:1/3" aria-label="ملاحظة الخط" placeholder="ملاحظة عن الخط (اختياري)" oninput="reportLines[${i}].observation=this.value;updateCard();save()">${esc(x.observation)}</textarea>
+        <input style="grid-column:1/3" aria-label="رمز الخط الموحد (اختياري)" placeholder="رمز موحد للأصل (اختياري، مثال: LINE-05)" maxlength="64" value="${esc(x.asset_code||"")}" oninput="reportLines[${i}].asset_code=this.value.toUpperCase();updateCard();save()">
       </div>`).join("");
 
       document.getElementById("faults").innerHTML = faults.map((x,i) => `<div class="row-box">
-        <div class="detail-grid"><input aria-label="الخط المتعطل" placeholder="الخط" value="${esc(x.ligne)}" oninput="faults[${i}].ligne=this.value;updateCard();save()"><input aria-label="الحالة النهائية" placeholder="الحالة النهائية" value="${esc(x.status)}" oninput="faults[${i}].status=this.value;updateCard();save()"><button class="remove" type="button" aria-label="حذف العطل" onclick="faults.splice(${i},1);renderEditors();updateCard();save()">×</button></div>
+        <div class="detail-grid"><input aria-label="الخط أو الآلة المتأثرة" placeholder="الخط أو الآلة" value="${esc(x.ligne)}" oninput="faults[${i}].ligne=this.value;updateCard();save()"><input aria-label="الحالة النهائية" placeholder="الحالة النهائية" value="${esc(x.status)}" oninput="faults[${i}].status=this.value;updateCard();save()"><button class="remove" type="button" aria-label="حذف العطل" onclick="faults.splice(${i},1);renderEditors();updateCard();save()">×</button></div>
         <textarea style="margin-top:7px" aria-label="وصف العطل" placeholder="وصف العطل" oninput="faults[${i}].panne=this.value;updateCard();save()">${esc(x.panne)}</textarea>
         <textarea style="margin-top:7px" aria-label="الإجراء المنفذ" placeholder="الإجراء المنفذ" oninput="faults[${i}].action=this.value;updateCard();save()">${esc(x.action)}</textarea>
         <input class="technician-input" style="margin-top:7px" aria-label="التقني المنفذ للعطل" placeholder="اسم التقني أو فريق العمل المنفذ" value="${esc(x.technicians||"")}" oninput="faults[${i}].technicians=this.value;updateCard();save()">
-        <input style="margin-top:7px" aria-label="مدة توقف الآلة بسبب العطل" placeholder="مدة توقف الآلة (اختياري، مثال: 30 دقيقة)" value="${esc(x.downtime||"")}" oninput="faults[${i}].downtime=this.value;updateCard();save()">
+        <details class="timing-details">
+          <summary>تعريف الأصل المتأثر (اختياري)</summary>
+          <div class="grid2" style="margin-top:8px">
+            <div><label for="fault-asset-type-${i}">نوع الأصل</label><select id="fault-asset-type-${i}" aria-label="نوع الأصل المتأثر" onchange="faults[${i}].asset_type=this.value;updateCard();save()">
+              <option value="line" ${!x.asset_type || x.asset_type === "line" ? "selected" : ""}>خط إنتاج</option>
+              <option value="machine" ${x.asset_type === "machine" ? "selected" : ""}>آلة</option>
+              <option value="component" ${x.asset_type === "component" ? "selected" : ""}>مكوّن</option>
+            </select></div>
+            <div><label for="fault-asset-code-${i}">الرمز الموحد (اختياري)</label><input id="fault-asset-code-${i}" maxlength="64" aria-label="رمز الأصل الموحد" placeholder="مثال: MACHINE-05" value="${esc(x.asset_code||"")}" oninput="faults[${i}].asset_code=this.value.toUpperCase();updateCard();save()"></div>
+          </div>
+        </details>
+        <div class="grid2" style="margin-top:7px">
+          <div><label for="cause-${i}">تصنيف السبب (اختياري)</label><select id="cause-${i}" aria-label="تصنيف سبب العطل" onchange="faults[${i}].cause_code=this.value||null;updateCard();save()">
+            <option value="" ${!x.cause_code ? "selected" : ""}>غير محدد</option>
+            <option value="MECHANICAL" ${x.cause_code === "MECHANICAL" ? "selected" : ""}>ميكانيكي</option>
+            <option value="ELECTRICAL" ${x.cause_code === "ELECTRICAL" ? "selected" : ""}>كهربائي</option>
+            <option value="AUTOMATION" ${x.cause_code === "AUTOMATION" ? "selected" : ""}>تحكم وأتمتة</option>
+            <option value="PNEUMATIC" ${x.cause_code === "PNEUMATIC" ? "selected" : ""}>هوائي</option>
+            <option value="HYDRAULIC" ${x.cause_code === "HYDRAULIC" ? "selected" : ""}>هيدروليكي</option>
+            <option value="PROCESS" ${x.cause_code === "PROCESS" ? "selected" : ""}>عملية إنتاج</option>
+            <option value="OTHER" ${x.cause_code === "OTHER" ? "selected" : ""}>أخرى</option>
+          </select></div>
+          <div><label for="downtime-${i}">مدة التوقف بالدقائق (اختياري)</label><input id="downtime-${i}" type="number" min="0" step="1" aria-label="مدة توقف الآلة بالدقائق" placeholder="مثال: 30" value="${getDowntimeMinutes(x) ?? ""}" oninput="faults[${i}].downtime_minutes=this.value===''?null:Number(this.value);delete faults[${i}].downtime;updateCard();save()"></div>
+        </div>
+        <details class="timing-details">
+          <summary>أوقات التوقف والإصلاح (اختيارية، لحساب المؤشرات)</summary>
+          <div class="time-grid">
+            <div><label for="stopped-${i}">بداية توقف الآلة</label><input id="stopped-${i}" type="datetime-local" aria-label="وقت بداية توقف الآلة" value="${esc(toLocalDateTime(x.stopped_at))}" oninput="faults[${i}].stopped_at=toIsoDateTime(this.value);updateCard();save()"></div>
+            <div><label for="restored-${i}">عودة الآلة للخدمة</label><input id="restored-${i}" type="datetime-local" aria-label="وقت عودة الآلة للخدمة" value="${esc(toLocalDateTime(x.restored_at))}" oninput="faults[${i}].restored_at=toIsoDateTime(this.value);updateCard();save()"></div>
+            <div><label for="repair-start-${i}">بداية الإصلاح</label><input id="repair-start-${i}" type="datetime-local" aria-label="وقت بداية الإصلاح" value="${esc(toLocalDateTime(x.repair_started_at))}" oninput="faults[${i}].repair_started_at=toIsoDateTime(this.value);updateCard();save()"></div>
+            <div><label for="repair-end-${i}">نهاية الإصلاح</label><input id="repair-end-${i}" type="datetime-local" aria-label="وقت نهاية الإصلاح" value="${esc(toLocalDateTime(x.repair_completed_at))}" oninput="faults[${i}].repair_completed_at=toIsoDateTime(this.value);updateCard();save()"></div>
+          </div>
+        </details>
       </div>`).join("");
 
       document.getElementById("tasks").innerHTML = tasks.map((x,i) => `<div class="row-box">
         <div class="detail-grid"><input aria-label="المهمة الإضافية" placeholder="المهمة" value="${esc(x.task)}" oninput="tasks[${i}].task=this.value;updateCard();save()"><input aria-label="نتيجة المهمة" placeholder="ما تم إنجازه" value="${esc(x.done)}" oninput="tasks[${i}].done=this.value;updateCard();save()"><button class="remove" type="button" aria-label="حذف المهمة" onclick="tasks.splice(${i},1);renderEditors();updateCard();save()">×</button></div>
         <input class="technician-input" style="margin-top:7px" aria-label="التقني المنفذ للمهمة" placeholder="اسم التقني أو فريق العمل المنفذ" value="${esc(x.technicians||"")}" oninput="tasks[${i}].technicians=this.value;updateCard();save()">
+        <details class="timing-details">
+          <summary>الأصل المرتبط بالمهمة (اختياري)</summary>
+          <div class="grid2" style="margin-top:8px">
+            <div><label for="task-asset-label-${i}">اسم الآلة أو الأصل</label><input id="task-asset-label-${i}" aria-label="اسم الآلة أو الأصل للمهمة" value="${esc(x.asset_label||"")}" oninput="tasks[${i}].asset_label=this.value;updateCard();save()"></div>
+            <div><label for="task-asset-code-${i}">الرمز الموحد (اختياري)</label><input id="task-asset-code-${i}" maxlength="64" aria-label="رمز الأصل الموحد للمهمة" placeholder="مثال: MACHINE-05" value="${esc(x.asset_code||"")}" oninput="tasks[${i}].asset_code=this.value.toUpperCase();updateCard();save()"></div>
+          </div>
+          <label for="task-asset-type-${i}">نوع الأصل</label><select id="task-asset-type-${i}" aria-label="نوع الأصل للمهمة" onchange="tasks[${i}].asset_type=this.value;updateCard();save()">
+            <option value="machine" ${!x.asset_type || x.asset_type === "machine" ? "selected" : ""}>آلة</option>
+            <option value="line" ${x.asset_type === "line" ? "selected" : ""}>خط إنتاج</option>
+            <option value="component" ${x.asset_type === "component" ? "selected" : ""}>مكوّن</option>
+          </select>
+        </details>
       </div>`).join("");
 
       document.getElementById("parts").innerHTML = parts.map((x,i) => `<div class="row-box">
@@ -243,7 +339,7 @@
     }
 
     function addLine(){ reportLines.push({line:"",status:"ACTIVE",observation:""});renderEditors();updateCard();save(); }
-    function addFault(){ faults.push({ligne:"",panne:"",action:"",status:"تم الانتهاء",technicians:"",downtime:""});renderEditors();updateCard();save(); }
+    function addFault(){ faults.push({ligne:"",panne:"",action:"",status:"تم الانتهاء",technicians:"",downtime_minutes:null,cause_code:null,stopped_at:null,restored_at:null,repair_started_at:null,repair_completed_at:null});renderEditors();updateCard();save(); }
     function addTask(){ tasks.push({task:"",done:"تم الانتهاء",technicians:""});renderEditors();updateCard();save(); }
     function addPart(){ parts.push({name:"",specs:"",qty:""});renderEditors();updateCard();save(); }
 
@@ -253,15 +349,15 @@
       const datetime=document.getElementById("datetime").value.trim();
       const sig=`Maintenance Manager: ${MAINTENANCE_LEAD}`;
       const linesHtml=reportLines.map(x=>`<tr><td>${esc(x.line||"-")}</td><td class="${x.status=== "ACTIVE"?"active":"desactive"}">${esc(x.status)}</td><td>${esc(x.observation||"-")}</td></tr>`).join("");
-      const faultsHtml=qrSummaryOnly?`<tr><td colspan="6" class="empty">تفاصيل هذا القسم غير مضمنة في QR المختصر</td></tr>`:faults.length?faults.map(x=>`<tr><td>${esc(x.ligne||"-")}</td><td>${esc(x.panne||"-")}</td><td>${esc(x.action||"-")}</td><td>${esc(x.downtime||"-")}</td><td>${esc(x.status||"-")}</td><td class="technician-cell"><span class="technician-badge">${esc(x.technicians||"-")}</span></td></tr>`).join(""):`<tr><td colspan="6" class="empty">لا توجد أعطال</td></tr>`;
+      const faultsHtml=qrSummaryOnly?`<tr><td colspan="6" class="empty">تفاصيل هذا القسم غير مضمنة في QR المختصر</td></tr>`:faults.length?faults.map(x=>`<tr><td>${esc(x.ligne||"-")}</td><td>${esc(x.panne||"-")}</td><td>${esc(x.action||"-")}</td><td>${esc(formatDowntime(x))}${x.stopped_at?`<span class="event-time">التوقف: ${esc(formatDateTime(x.stopped_at))}</span>`:""}${x.restored_at?`<span class="event-time">العودة: ${esc(formatDateTime(x.restored_at))}</span>`:""}</td><td>${esc(x.status||"-")}</td><td class="technician-cell"><span class="technician-badge">${esc(x.technicians||"-")}</span></td></tr>`).join(""):`<tr><td colspan="6" class="empty">لا توجد أعطال</td></tr>`;
       const tasksHtml=qrSummaryOnly?`<tr><td colspan="3" class="empty">تفاصيل هذا القسم غير مضمنة في QR المختصر</td></tr>`:tasks.length?tasks.map(x=>`<tr><td>${esc(x.task||"-")}</td><td>${esc(x.done||"-")}</td><td class="technician-cell"><span class="technician-badge">${esc(x.technicians||"-")}</span></td></tr>`).join(""):`<tr><td colspan="3" class="empty">لا توجد مهام إضافية</td></tr>`;
       const partsHtml=qrSummaryOnly?`<tr><td colspan="3" class="empty">تفاصيل هذا القسم غير مضمنة في QR المختصر</td></tr>`:parts.length?parts.map(x=>`<tr><td>${esc(x.name||"-")}</td><td>${esc(x.specs||"-")}</td><td>${esc(x.qty||"-")}</td></tr>`).join(""):`<tr><td colspan="3" class="empty">لا توجد قطع غيار</td></tr>`;
       document.getElementById("reportCard").innerHTML=`
-        <header class="card-header"><img class="card-logo" src="./logo_elghalla.png" alt="شعار شركة الغلة"><div class="card-heading"><h2>${esc(company)}</h2><div class="card-meta">DAILY MAINTENANCE REPORT &nbsp; | &nbsp; MAINTENANCE MANAGER: ${MAINTENANCE_LEAD} &nbsp; | &nbsp; REF: ${esc(ref)} &nbsp; | &nbsp; ${esc(datetime)}</div></div></header>
+        <header class="card-header"><img class="card-logo" src="./logo_elghalla.png" alt="شعار شركة الغلة"><div class="card-heading"><h2>${esc(company)}</h2><div class="card-meta">DAILY MAINTENANCE REPORT &nbsp; | &nbsp; MAINTENANCE MANAGER: ${MAINTENANCE_LEAD} &nbsp; | &nbsp; REPORTED BY: ${esc(document.getElementById("reportedBy").value.trim()||"-")} &nbsp; | &nbsp; REF: ${esc(ref)} &nbsp; | &nbsp; ${esc(datetime)}</div></div></header>
         <div class="card-body"><div class="sig">${esc(sig)}</div>
           <div class="card-qr-strip${currentReportUrl ? " visible" : ""}" id="cardQrStrip"><img id="cardQrImage" alt="رمز QR للتقرير"><div><strong>وصول مباشر للتقرير الكامل</strong><span>يمكن حفظ الرابط أو مسح الرمز مرة واحدة فقط</span></div></div>
           <section class="report-section"><div class="section-title">حالة خطوط الإنتاج</div><table><colgroup><col style="width:20%"><col style="width:22%"><col style="width:58%"></colgroup><thead><tr><th>الخط</th><th>الحالة</th><th>الملاحظة</th></tr></thead><tbody>${linesHtml||`<tr><td colspan="3" class="empty">لا توجد خطوط</td></tr>`}</tbody></table></section>
-          <section class="report-section"><div class="section-title">الأعطال والتدخلات</div><table><colgroup><col style="width:8%"><col style="width:18%"><col style="width:25%"><col style="width:14%"><col style="width:14%"><col style="width:21%"></colgroup><thead><tr><th>الخط</th><th>العطل</th><th>الإجراء المنفذ</th><th>مدة التوقف</th><th>الحالة النهائية</th><th>التقني المنفذ</th></tr></thead><tbody>${faultsHtml}</tbody></table></section>
+          <section class="report-section"><div class="section-title">الأعطال والتدخلات</div><table><colgroup><col style="width:8%"><col style="width:18%"><col style="width:25%"><col style="width:14%"><col style="width:14%"><col style="width:21%"></colgroup><thead><tr><th>الخط/الأصل</th><th>العطل</th><th>الإجراء المنفذ</th><th>مدة التوقف</th><th>الحالة النهائية</th><th>التقني المنفذ</th></tr></thead><tbody>${faultsHtml}</tbody></table></section>
           <section class="report-section"><div class="section-title">المهام الإضافية غير المرتبطة بالأعطال</div><table><colgroup><col style="width:37%"><col style="width:37%"><col style="width:26%"></colgroup><thead><tr><th>المهمة</th><th>ما تم إنجازه</th><th>التقني المنفذ</th></tr></thead><tbody>${tasksHtml}</tbody></table></section>
           <section class="report-section"><div class="section-title">قطع الغيار المطلوبة</div><table><colgroup><col style="width:30%"><col style="width:50%"><col style="width:20%"></colgroup><thead><tr><th>الاسم</th><th>المواصفات التقنية</th><th>الكمية</th></tr></thead><tbody>${partsHtml}</tbody></table></section>
           <section class="report-section"><div class="section-title">ملاحظات التقرير</div><table><tbody><tr><td>${qrSummaryOnly?"تفاصيل هذا القسم غير مضمنة في QR المختصر":esc(document.getElementById("notes").value.trim()||"-")}</td></tr></tbody></table></section>
@@ -276,6 +372,7 @@
         company:document.getElementById("company").value,
         ref:document.getElementById("ref").value,
         datetime:document.getElementById("datetime").value,
+        reported_by:document.getElementById("reportedBy").value,
         inspector:MAINTENANCE_LEAD,
         notes:document.getElementById("notes").value,
         lines:reportLines,faults,tasks,parts
@@ -289,6 +386,7 @@
         if(s.company)document.getElementById("company").value=s.company;
         if(/^GHL-\d{6}-(?:[A-Fa-f0-9]{32}|[A-Za-z0-9_-]{22})$/.test(s.ref||""))document.getElementById("ref").value=s.ref;
         if(s.datetime)document.getElementById("datetime").value=s.datetime;
+        if(typeof s.reported_by==="string")document.getElementById("reportedBy").value=s.reported_by;
         if(s.notes)document.getElementById("notes").value=s.notes;
         if(Array.isArray(s.lines))reportLines=s.lines;
         if(Array.isArray(s.faults))faults=s.faults;
@@ -570,12 +668,19 @@
     }
     function packPayload(payload) {
       return [
-        4, payload.company, payload.ref, payload.datetime, MAINTENANCE_LEAD,
-        payload.lines.map(x => [x.line, x.status === "ACTIVE" ? 1 : 0, x.observation]),
-        payload.faults.map(x => [x.ligne, x.panne, x.action, x.status, x.technicians, x.downtime]),
-        payload.tasks.map(x => [x.task, x.done, x.technicians]),
+        5, payload.company, payload.ref, payload.datetime, MAINTENANCE_LEAD,
+        payload.lines.map(x => [x.line, x.status === "ACTIVE" ? 1 : 0, x.observation, x.asset_code]),
+        payload.faults.map(x => [
+          x.ligne, x.panne, x.action, x.status, x.executor ?? x.technicians,
+          x.downtime_minutes ?? getDowntimeMinutes(x), x.cause_code,
+          x.stopped_at, x.restored_at, x.repair_started_at, x.repair_completed_at,
+          x.asset_code, x.asset_type, x.failure_mode
+        ]),
+        payload.tasks.map(x => [
+          x.task, x.done, x.executor ?? x.technicians, x.asset_code, x.asset_label, x.asset_type
+        ]),
         payload.parts.map(x => [x.name, x.specs, x.qty]),
-        payload.notes
+        payload.notes, payload.reported_by
       ];
     }
 
@@ -590,20 +695,41 @@
           faults: [], tasks: [], parts: [], notes: "", qrSummaryOnly: true
         };
       }
-      if (![2,3,4].includes(packed[0]) || packed.length !== 10 ||
+      const currentVersion = packed[0] === 5;
+      if (!(currentVersion ? packed.length === 11 : [2,3,4].includes(packed[0]) && packed.length === 10) ||
           !Array.isArray(packed[6]) || !Array.isArray(packed[7]) || !Array.isArray(packed[8])) {
         throw new Error("Unsupported QR payload");
       }
       const includesTechnicians = packed[0] >= 3;
-      const includesDowntime = packed[0] >= 4;
       return {
         company: packed[1], ref: packed[2], datetime: packed[3], inspector: packed[4],
-        lines: packed[5].map(x => ({line:x[0], status:x[1] ? "ACTIVE" : "DESACTIVE", observation:x[2]})),
+        reported_by:currentVersion ? packed[10] : "",
+        lines: packed[5].map(x => ({
+          line:x[0], status:x[1] ? "ACTIVE" : "DESACTIVE", observation:x[2],
+          asset_code:currentVersion ? x[3] : ""
+        })),
         faults: packed[6].map(x => ({
           ligne:x[0], panne:x[1], action:x[2], status:x[3],
-          technicians:includesTechnicians ? x[4] : "", downtime:includesDowntime ? x[5] : ""
+          technicians:includesTechnicians ? x[4] : "",
+          downtime:packed[0] === 4 ? x[5] : "",
+          downtime_minutes:currentVersion ? x[5] : null,
+          cause_code:currentVersion ? x[6] : "",
+          stopped_at:currentVersion ? x[7] : null,
+          restored_at:currentVersion ? x[8] : null,
+          repair_started_at:currentVersion ? x[9] : null,
+          repair_completed_at:currentVersion ? x[10] : null,
+          asset_code:currentVersion ? x[11] : "",
+          asset_type:currentVersion ? x[12] : "line",
+          failure_mode:currentVersion ? x[13] : "",
+          executor:currentVersion ? x[4] : ""
         })),
-        tasks: packed[7].map(x => ({task:x[0], done:x[1], technicians:includesTechnicians ? x[2] : ""})),
+        tasks: packed[7].map(x => ({
+          task:x[0], done:x[1], technicians:includesTechnicians ? x[2] : "",
+          executor:currentVersion ? x[2] : "",
+          asset_code:currentVersion ? x[3] : "",
+          asset_label:currentVersion ? x[4] : "",
+          asset_type:currentVersion ? x[5] : "machine"
+        })),
         parts: packed[8].map(x => ({name:x[0], specs:x[1], qty:x[2]})),
         notes: packed[9], qrSummaryOnly: false
       };
@@ -667,18 +793,27 @@
         inspector: MAINTENANCE_LEAD,
         lines: reportLines.map(x => ({
           line:String(x.line ?? ""), status:x.status === "ACTIVE" ? "ACTIVE" : "DESACTIVE",
-          observation:String(x.observation ?? "")
+          observation:String(x.observation ?? ""), asset_code:x.asset_code || null
         })),
         faults: faults.map(x => ({
           ligne:String(x.ligne ?? ""), panne:String(x.panne ?? ""),
           action:String(x.action ?? ""), status:String(x.status ?? ""),
-          technicians:String(x.technicians ?? ""), downtime:String(x.downtime ?? "")
+          technicians:String(x.technicians ?? ""), executor:String(x.technicians ?? ""),
+          downtime_minutes:getDowntimeMinutes(x), cause_code:x.cause_code || null,
+          stopped_at:x.stopped_at || null, restored_at:x.restored_at || null,
+          repair_started_at:x.repair_started_at || null,
+          repair_completed_at:x.repair_completed_at || null,
+          asset_code:x.asset_code || null, asset_type:x.asset_type || "line",
+          failure_mode:x.failure_mode || null
         })),
         tasks: tasks.map(x => ({
           task:String(x.task ?? ""), done:String(x.done ?? ""),
-          technicians:String(x.technicians ?? "")
+          technicians:String(x.technicians ?? ""), executor:String(x.technicians ?? ""),
+          asset_code:x.asset_code || null, asset_label:x.asset_label || null,
+          asset_type:x.asset_type || "machine"
         })),
         parts: parts.map(x => ({name:String(x.name ?? ""), specs:String(x.specs ?? ""), qty:String(x.qty ?? "")})),
+        reported_by:document.getElementById("reportedBy").value.trim(),
         notes: document.getElementById("notes").value.trim()
       };
 
@@ -736,13 +871,18 @@
       }
       reportLines = payload.lines;
       faults = payload.faults.map(x => ({
-        ...x,technicians:String(x.technicians ?? ""),downtime:String(x.downtime ?? "")
+        ...x,
+        technicians:String(x.technicians ?? x.executor ?? ""),
+        downtime_minutes:x.downtime_minutes ?? getDowntimeMinutes(x)
       }));
-      tasks = payload.tasks.map(x => ({...x,technicians:String(x.technicians ?? "")}));
+      tasks = payload.tasks.map(x => ({
+        ...x,technicians:String(x.technicians ?? x.executor ?? "")
+      }));
       parts = payload.parts;
       document.getElementById("company").value = payload.company || "";
       document.getElementById("ref").value = payload.ref || "";
       document.getElementById("datetime").value = payload.datetime || "";
+      document.getElementById("reportedBy").value = payload.reported_by || "";
       document.getElementById("notes").value = payload.notes || "";
       qrSummaryOnly = summaryOnly;
       renderEditors();
@@ -818,7 +958,7 @@
     });
 
     document.getElementById("ref").value = createDraftReference();
-    ["company","datetime","notes"].forEach(id=>document.getElementById(id).addEventListener("input",()=>{updateCard();save();}));
+    ["company","datetime","reportedBy","notes"].forEach(id=>document.getElementById(id).addEventListener("input",()=>{updateCard();save();}));
     loadReportFromHash().then(found => { if (!found) { load(); } renderEditors(); updateCard(); });
   </script>
 </body>
