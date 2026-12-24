@@ -84,11 +84,15 @@ function isValidReport(report) {
     {key:"tasks", fields:["task", "done"]},
     {key:"parts", fields:["name", "specs", "qty"]}
   ];
+  const optionalFields = {
+    faults:["technicians", "downtime"],
+    tasks:["technicians"]
+  };
   return sections.every(section => Array.isArray(report[section.key]) &&
     report[section.key].length <= 500 &&
     report[section.key].every(item => isStringRecord(item, section.fields) &&
-      (!["faults", "tasks"].includes(section.key) ||
-        item.technicians === undefined || typeof item.technicians === "string")));
+      (optionalFields[section.key] || []).every(field =>
+        item[field] === undefined || typeof item[field] === "string")));
 }
 
 async function isWithinWriteLimit(request, env) {

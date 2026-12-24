@@ -27,6 +27,9 @@
     .section-help { margin:-4px 0 10px; color:#bfdbfe; font-size:11px; line-height:1.5; }
     label { display:block; margin:10px 0 6px; font-size:12px; font-weight:700; color:#dbeafe; }
     .fixed-lead { direction:ltr; text-align:left; padding:11px 13px; border:1px solid rgba(186,230,253,.32); border-radius:10px; background:rgba(255,255,255,.08); color:#fff; font-size:14px; font-weight:800; letter-spacing:.04em; }
+    .reference-input[readonly] { border-color:#7dd3fc; background:linear-gradient(135deg,#f0f9ff,#e0f2fe); color:#173f67; font-weight:800; cursor:default; }
+    .technician-input { border:1.5px solid #7dd3fc; background:linear-gradient(135deg,#f0f9ff,#e0f2fe); color:#173f67; font-weight:800; box-shadow:inset 0 1px 2px rgba(23,63,103,.08); }
+    .technician-input::placeholder { color:#64748b; font-weight:500; }
     input, textarea, select {
       width:100%; min-height:42px; border:1px solid #cbd5e1; border-radius:10px; padding:10px 12px;
       font:13px "Segoe UI", Tahoma, Arial, sans-serif; background:#fff; color:#14213d;
@@ -67,6 +70,8 @@
     th { background:#eaf0f7; color:#173f67; font-size:13px; }
     tbody tr:nth-child(even) td { background:#f8fafc; }
     td { font-size:13px; }
+    .technician-cell { text-align:center; }
+    .technician-badge { display:inline-block; max-width:100%; padding:4px 9px; border:1px solid #7dd3fc; border-radius:999px; background:linear-gradient(135deg,#f0f9ff,#e0f2fe); color:#173f67; font-weight:800; overflow-wrap:anywhere; }
     .active,.desactive { text-align:center; font-weight:bold; }
     .active { background:#dcfce7; color:var(--success); }
     .desactive { background:#fee2e2; color:var(--danger); }
@@ -134,7 +139,7 @@
       <h1>إعداد التقرير اليومي</h1>
       <p class="editor-intro">املأ بيانات التدخل، وسيظهر التقرير مباشرة في المعاينة. تُحفظ مسودتك تلقائياً على هذا الجهاز.</p>
       <div class="grid2">
-        <div><label for="ref">المرجع (تلقائي)</label><input id="ref" readonly aria-readonly="true" /></div>
+        <div><label for="ref">المرجع (ثابت)</label><input id="ref" class="reference-input" readonly aria-readonly="true" title="مرجع تلقائي غير قابل للتعديل" /></div>
         <div><label for="datetime">التاريخ والوقت</label><input id="datetime" value="30/11/2026 08:15" /></div>
       </div>
       <label for="company">اسم المؤسسة</label><input id="company" value="SARL - PLASTIQUE- ELGHALLA" />
@@ -222,12 +227,13 @@
         <div class="detail-grid"><input aria-label="الخط المتعطل" placeholder="الخط" value="${esc(x.ligne)}" oninput="faults[${i}].ligne=this.value;updateCard();save()"><input aria-label="الحالة النهائية" placeholder="الحالة النهائية" value="${esc(x.status)}" oninput="faults[${i}].status=this.value;updateCard();save()"><button class="remove" type="button" aria-label="حذف العطل" onclick="faults.splice(${i},1);renderEditors();updateCard();save()">×</button></div>
         <textarea style="margin-top:7px" aria-label="وصف العطل" placeholder="وصف العطل" oninput="faults[${i}].panne=this.value;updateCard();save()">${esc(x.panne)}</textarea>
         <textarea style="margin-top:7px" aria-label="الإجراء المنفذ" placeholder="الإجراء المنفذ" oninput="faults[${i}].action=this.value;updateCard();save()">${esc(x.action)}</textarea>
-        <input style="margin-top:7px" aria-label="التقني المنفذ للعطل" placeholder="اسم التقني أو فريق العمل المنفذ" value="${esc(x.technicians||"")}" oninput="faults[${i}].technicians=this.value;updateCard();save()">
+        <input class="technician-input" style="margin-top:7px" aria-label="التقني المنفذ للعطل" placeholder="اسم التقني أو فريق العمل المنفذ" value="${esc(x.technicians||"")}" oninput="faults[${i}].technicians=this.value;updateCard();save()">
+        <input style="margin-top:7px" aria-label="مدة توقف الآلة بسبب العطل" placeholder="مدة توقف الآلة (اختياري، مثال: 30 دقيقة)" value="${esc(x.downtime||"")}" oninput="faults[${i}].downtime=this.value;updateCard();save()">
       </div>`).join("");
 
       document.getElementById("tasks").innerHTML = tasks.map((x,i) => `<div class="row-box">
         <div class="detail-grid"><input aria-label="المهمة الإضافية" placeholder="المهمة" value="${esc(x.task)}" oninput="tasks[${i}].task=this.value;updateCard();save()"><input aria-label="نتيجة المهمة" placeholder="ما تم إنجازه" value="${esc(x.done)}" oninput="tasks[${i}].done=this.value;updateCard();save()"><button class="remove" type="button" aria-label="حذف المهمة" onclick="tasks.splice(${i},1);renderEditors();updateCard();save()">×</button></div>
-        <input style="margin-top:7px" aria-label="التقني المنفذ للمهمة" placeholder="اسم التقني أو فريق العمل المنفذ" value="${esc(x.technicians||"")}" oninput="tasks[${i}].technicians=this.value;updateCard();save()">
+        <input class="technician-input" style="margin-top:7px" aria-label="التقني المنفذ للمهمة" placeholder="اسم التقني أو فريق العمل المنفذ" value="${esc(x.technicians||"")}" oninput="tasks[${i}].technicians=this.value;updateCard();save()">
       </div>`).join("");
 
       document.getElementById("parts").innerHTML = parts.map((x,i) => `<div class="row-box">
@@ -237,7 +243,7 @@
     }
 
     function addLine(){ reportLines.push({line:"",status:"ACTIVE",observation:""});renderEditors();updateCard();save(); }
-    function addFault(){ faults.push({ligne:"",panne:"",action:"",status:"تم الانتهاء",technicians:""});renderEditors();updateCard();save(); }
+    function addFault(){ faults.push({ligne:"",panne:"",action:"",status:"تم الانتهاء",technicians:"",downtime:""});renderEditors();updateCard();save(); }
     function addTask(){ tasks.push({task:"",done:"تم الانتهاء",technicians:""});renderEditors();updateCard();save(); }
     function addPart(){ parts.push({name:"",specs:"",qty:""});renderEditors();updateCard();save(); }
 
@@ -247,15 +253,15 @@
       const datetime=document.getElementById("datetime").value.trim();
       const sig=`Maintenance Manager: ${MAINTENANCE_LEAD}`;
       const linesHtml=reportLines.map(x=>`<tr><td>${esc(x.line||"-")}</td><td class="${x.status=== "ACTIVE"?"active":"desactive"}">${esc(x.status)}</td><td>${esc(x.observation||"-")}</td></tr>`).join("");
-      const faultsHtml=qrSummaryOnly?`<tr><td colspan="5" class="empty">تفاصيل هذا القسم غير مضمنة في QR المختصر</td></tr>`:faults.length?faults.map(x=>`<tr><td>${esc(x.ligne||"-")}</td><td>${esc(x.panne||"-")}</td><td>${esc(x.action||"-")}</td><td>${esc(x.status||"-")}</td><td>${esc(x.technicians||"-")}</td></tr>`).join(""):`<tr><td colspan="5" class="empty">لا توجد أعطال</td></tr>`;
-      const tasksHtml=qrSummaryOnly?`<tr><td colspan="3" class="empty">تفاصيل هذا القسم غير مضمنة في QR المختصر</td></tr>`:tasks.length?tasks.map(x=>`<tr><td>${esc(x.task||"-")}</td><td>${esc(x.done||"-")}</td><td>${esc(x.technicians||"-")}</td></tr>`).join(""):`<tr><td colspan="3" class="empty">لا توجد مهام إضافية</td></tr>`;
+      const faultsHtml=qrSummaryOnly?`<tr><td colspan="6" class="empty">تفاصيل هذا القسم غير مضمنة في QR المختصر</td></tr>`:faults.length?faults.map(x=>`<tr><td>${esc(x.ligne||"-")}</td><td>${esc(x.panne||"-")}</td><td>${esc(x.action||"-")}</td><td>${esc(x.downtime||"-")}</td><td>${esc(x.status||"-")}</td><td class="technician-cell"><span class="technician-badge">${esc(x.technicians||"-")}</span></td></tr>`).join(""):`<tr><td colspan="6" class="empty">لا توجد أعطال</td></tr>`;
+      const tasksHtml=qrSummaryOnly?`<tr><td colspan="3" class="empty">تفاصيل هذا القسم غير مضمنة في QR المختصر</td></tr>`:tasks.length?tasks.map(x=>`<tr><td>${esc(x.task||"-")}</td><td>${esc(x.done||"-")}</td><td class="technician-cell"><span class="technician-badge">${esc(x.technicians||"-")}</span></td></tr>`).join(""):`<tr><td colspan="3" class="empty">لا توجد مهام إضافية</td></tr>`;
       const partsHtml=qrSummaryOnly?`<tr><td colspan="3" class="empty">تفاصيل هذا القسم غير مضمنة في QR المختصر</td></tr>`:parts.length?parts.map(x=>`<tr><td>${esc(x.name||"-")}</td><td>${esc(x.specs||"-")}</td><td>${esc(x.qty||"-")}</td></tr>`).join(""):`<tr><td colspan="3" class="empty">لا توجد قطع غيار</td></tr>`;
       document.getElementById("reportCard").innerHTML=`
         <header class="card-header"><img class="card-logo" src="./logo_elghalla.png" alt="شعار شركة الغلة"><div class="card-heading"><h2>${esc(company)}</h2><div class="card-meta">DAILY MAINTENANCE REPORT &nbsp; | &nbsp; MAINTENANCE MANAGER: ${MAINTENANCE_LEAD} &nbsp; | &nbsp; REF: ${esc(ref)} &nbsp; | &nbsp; ${esc(datetime)}</div></div></header>
         <div class="card-body"><div class="sig">${esc(sig)}</div>
           <div class="card-qr-strip${currentReportUrl ? " visible" : ""}" id="cardQrStrip"><img id="cardQrImage" alt="رمز QR للتقرير"><div><strong>وصول مباشر للتقرير الكامل</strong><span>يمكن حفظ الرابط أو مسح الرمز مرة واحدة فقط</span></div></div>
           <section class="report-section"><div class="section-title">حالة خطوط الإنتاج</div><table><colgroup><col style="width:20%"><col style="width:22%"><col style="width:58%"></colgroup><thead><tr><th>الخط</th><th>الحالة</th><th>الملاحظة</th></tr></thead><tbody>${linesHtml||`<tr><td colspan="3" class="empty">لا توجد خطوط</td></tr>`}</tbody></table></section>
-          <section class="report-section"><div class="section-title">الأعطال والتدخلات</div><table><colgroup><col style="width:9%"><col style="width:22%"><col style="width:30%"><col style="width:18%"><col style="width:21%"></colgroup><thead><tr><th>الخط</th><th>العطل</th><th>الإجراء المنفذ</th><th>الحالة النهائية</th><th>التقني المنفذ</th></tr></thead><tbody>${faultsHtml}</tbody></table></section>
+          <section class="report-section"><div class="section-title">الأعطال والتدخلات</div><table><colgroup><col style="width:8%"><col style="width:18%"><col style="width:25%"><col style="width:14%"><col style="width:14%"><col style="width:21%"></colgroup><thead><tr><th>الخط</th><th>العطل</th><th>الإجراء المنفذ</th><th>مدة التوقف</th><th>الحالة النهائية</th><th>التقني المنفذ</th></tr></thead><tbody>${faultsHtml}</tbody></table></section>
           <section class="report-section"><div class="section-title">المهام الإضافية غير المرتبطة بالأعطال</div><table><colgroup><col style="width:37%"><col style="width:37%"><col style="width:26%"></colgroup><thead><tr><th>المهمة</th><th>ما تم إنجازه</th><th>التقني المنفذ</th></tr></thead><tbody>${tasksHtml}</tbody></table></section>
           <section class="report-section"><div class="section-title">قطع الغيار المطلوبة</div><table><colgroup><col style="width:30%"><col style="width:50%"><col style="width:20%"></colgroup><thead><tr><th>الاسم</th><th>المواصفات التقنية</th><th>الكمية</th></tr></thead><tbody>${partsHtml}</tbody></table></section>
           <section class="report-section"><div class="section-title">ملاحظات التقرير</div><table><tbody><tr><td>${qrSummaryOnly?"تفاصيل هذا القسم غير مضمنة في QR المختصر":esc(document.getElementById("notes").value.trim()||"-")}</td></tr></tbody></table></section>
@@ -564,9 +570,9 @@
     }
     function packPayload(payload) {
       return [
-        3, payload.company, payload.ref, payload.datetime, MAINTENANCE_LEAD,
+        4, payload.company, payload.ref, payload.datetime, MAINTENANCE_LEAD,
         payload.lines.map(x => [x.line, x.status === "ACTIVE" ? 1 : 0, x.observation]),
-        payload.faults.map(x => [x.ligne, x.panne, x.action, x.status, x.technicians]),
+        payload.faults.map(x => [x.ligne, x.panne, x.action, x.status, x.technicians, x.downtime]),
         payload.tasks.map(x => [x.task, x.done, x.technicians]),
         payload.parts.map(x => [x.name, x.specs, x.qty]),
         payload.notes
@@ -584,15 +590,19 @@
           faults: [], tasks: [], parts: [], notes: "", qrSummaryOnly: true
         };
       }
-      if (![2,3].includes(packed[0]) || packed.length !== 10 ||
+      if (![2,3,4].includes(packed[0]) || packed.length !== 10 ||
           !Array.isArray(packed[6]) || !Array.isArray(packed[7]) || !Array.isArray(packed[8])) {
         throw new Error("Unsupported QR payload");
       }
-      const includesTechnicians = packed[0] === 3;
+      const includesTechnicians = packed[0] >= 3;
+      const includesDowntime = packed[0] >= 4;
       return {
         company: packed[1], ref: packed[2], datetime: packed[3], inspector: packed[4],
         lines: packed[5].map(x => ({line:x[0], status:x[1] ? "ACTIVE" : "DESACTIVE", observation:x[2]})),
-        faults: packed[6].map(x => ({ligne:x[0], panne:x[1], action:x[2], status:x[3], technicians:includesTechnicians ? x[4] : ""})),
+        faults: packed[6].map(x => ({
+          ligne:x[0], panne:x[1], action:x[2], status:x[3],
+          technicians:includesTechnicians ? x[4] : "", downtime:includesDowntime ? x[5] : ""
+        })),
         tasks: packed[7].map(x => ({task:x[0], done:x[1], technicians:includesTechnicians ? x[2] : ""})),
         parts: packed[8].map(x => ({name:x[0], specs:x[1], qty:x[2]})),
         notes: packed[9], qrSummaryOnly: false
@@ -662,7 +672,7 @@
         faults: faults.map(x => ({
           ligne:String(x.ligne ?? ""), panne:String(x.panne ?? ""),
           action:String(x.action ?? ""), status:String(x.status ?? ""),
-          technicians:String(x.technicians ?? "")
+          technicians:String(x.technicians ?? ""), downtime:String(x.downtime ?? "")
         })),
         tasks: tasks.map(x => ({
           task:String(x.task ?? ""), done:String(x.done ?? ""),
@@ -725,7 +735,9 @@
         throw new Error("Invalid report payload");
       }
       reportLines = payload.lines;
-      faults = payload.faults.map(x => ({...x,technicians:String(x.technicians ?? "")}));
+      faults = payload.faults.map(x => ({
+        ...x,technicians:String(x.technicians ?? ""),downtime:String(x.downtime ?? "")
+      }));
       tasks = payload.tasks.map(x => ({...x,technicians:String(x.technicians ?? "")}));
       parts = payload.parts;
       document.getElementById("company").value = payload.company || "";
