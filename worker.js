@@ -86,7 +86,9 @@ function isValidReport(report) {
   ];
   return sections.every(section => Array.isArray(report[section.key]) &&
     report[section.key].length <= 500 &&
-    report[section.key].every(item => isStringRecord(item, section.fields)));
+    report[section.key].every(item => isStringRecord(item, section.fields) &&
+      (!["faults", "tasks"].includes(section.key) ||
+        item.technicians === undefined || typeof item.technicians === "string")));
 }
 
 async function isWithinWriteLimit(request, env) {
@@ -152,6 +154,7 @@ export default {
         }
         const id = createReportId();
         report.ref = `GHL-${getReferenceDate(report.ref)}-${id}`;
+        report.inspector = "B.BENSBAA";
         await env.DB.prepare(
           "INSERT INTO reports (id, ref, payload, created_at) VALUES (?, ?, ?, ?)"
         ).bind(id, report.ref, JSON.stringify(report), new Date().toISOString()).run();
@@ -169,7 +172,9 @@ export default {
           "SELECT payload FROM reports WHERE id = ?"
         ).bind(match[1]).first();
         if (!row) return jsonResponse(request, env, 404, {error:"report_not_found"});
-        return jsonResponse(request, env, 200, {report:JSON.parse(row.payload)});
+        const report = JSON.parse(row.payload);
+        report.inspector = "B.BENSBAA";
+        return jsonResponse(request, env, 200, {report});
       } catch (error) {
         console.error("Report read failed", error);
         return jsonResponse(request, env, 500, {error:"report_read_failed"});

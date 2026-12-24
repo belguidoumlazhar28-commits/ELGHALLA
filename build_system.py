@@ -6,6 +6,8 @@ import qrcode
 import time
 from PIL import Image, ImageDraw, ImageFont
 
+MAINTENANCE_LEAD = "B.BENSBAA"
+
 try:
     import arabic_reshaper
     from bidi.algorithm import get_display
@@ -65,6 +67,7 @@ def build_qr_link(data: dict) -> str:
             base += "/"
 
         payload = dict(data)
+        payload["inspector"] = MAINTENANCE_LEAD
         payload["report_id"] = f"R-{int(time.time())}-{os.urandom(3).hex().upper()}"
         raw = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
         compressed = gzip.compress(raw, compresslevel=9, mtime=0)
@@ -73,8 +76,7 @@ def build_qr_link(data: dict) -> str:
         return f"{base}#r={report_id}.z{encoded}"
 
     ref = str(data.get("ref", "")).strip()
-    inspector = str(data.get("inspector", "R.Belguidoum")).strip()
-    return f"ELGHALLA|{ref}|Technicien maintenance : {inspector}" if ref else "ELGHALLA"
+    return f"ELGHALLA|{ref}|Maintenance Manager: {MAINTENANCE_LEAD}" if ref else "ELGHALLA"
 
 
 def generate_card(data: dict, output_file: str = "elghalla_am_card.png", logo_file: str = "logo_elghalla.png"):
@@ -93,7 +95,7 @@ def generate_card(data: dict, output_file: str = "elghalla_am_card.png", logo_fi
     qr_img = qr_obj.make_image(fill_color="black", back_color="white").convert("RGB")
 
     company_name = data.get("company", "SARL - PLASTIQUE- ELGHALLA")
-    inspector_sig = f"Technicien maintenance : {data.get('inspector', 'R.Belguidoum')}"
+    inspector_sig = f"Maintenance Manager: {MAINTENANCE_LEAD}"
     qr_y = 162
     table_y = max(445, qr_y + qr_img.height + 23)
     height = max(
@@ -137,7 +139,7 @@ def generate_card(data: dict, output_file: str = "elghalla_am_card.png", logo_fi
     img.paste(logo_box.convert("RGB"), (46, 42))
 
     text_x = 158
-    draw.text((text_x, 40), f"{company_name} — MORNING INSPECTION", font=f_title, fill=(255, 255, 255))
+    draw.text((text_x, 40), f"{company_name} — MORNING INSPECTION — {MAINTENANCE_LEAD}", font=f_title, fill=(255, 255, 255))
     draw.text((text_x, 88), f"REF: {data.get('ref', '')}   |   {data.get('datetime', '')}", font=f_meta, fill=(203, 213, 225))
 
     qr_x = width - qr_img.width - 35

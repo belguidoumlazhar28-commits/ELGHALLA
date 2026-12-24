@@ -12,50 +12,61 @@
     }
     * { box-sizing:border-box; }
     body { margin:0; font-family:"Segoe UI", Tahoma, Arial, sans-serif; background:var(--bg); color:#14213d; }
-    .app { display:grid; grid-template-columns:minmax(340px,410px) 1fr; min-height:100vh; }
+    .app { display:grid; grid-template-columns:minmax(360px,440px) 1fr; min-height:100vh; }
     .editor {
       background:linear-gradient(180deg,#102a43 0%,#173f67 100%); color:#fff;
-      border-left:1px solid rgba(255,255,255,.08); padding:24px 22px 28px;
+      border-left:1px solid rgba(255,255,255,.08); padding:26px 24px 30px;
       overflow:auto; max-height:100vh; box-shadow:-8px 0 28px rgba(15,41,82,.10);
     }
-    .editor h1 { margin:0 0 20px; color:#fff; font-size:22px; letter-spacing:-.2px; }
+    .editor h1 { margin:0 0 6px; color:#fff; font-size:24px; letter-spacing:-.2px; }
     .editor h1::before { content:""; display:block; width:42px; height:4px; border-radius:99px; background:var(--cyan); margin-bottom:10px; }
-    .editor h2 { margin:20px 0 9px; font-size:14px; color:#dbeafe; border-bottom:1px solid rgba(255,255,255,.12); padding-bottom:8px; }
+    .editor-intro { margin:0 0 18px; color:#bfdbfe; font-size:13px; line-height:1.6; }
+    .editor-section { margin-top:20px; padding-top:16px; border-top:1px solid rgba(255,255,255,.12); }
+    .editor-section h2 { display:flex; align-items:center; gap:8px; margin:0 0 10px; font-size:15px; color:#fff; }
+    .editor-section h2::before { content:""; width:7px; height:7px; flex:0 0 7px; border-radius:50%; background:var(--cyan); }
+    .section-help { margin:-4px 0 10px; color:#bfdbfe; font-size:11px; line-height:1.5; }
     label { display:block; margin:10px 0 6px; font-size:12px; font-weight:700; color:#dbeafe; }
+    .fixed-lead { direction:ltr; text-align:left; padding:11px 13px; border:1px solid rgba(186,230,253,.32); border-radius:10px; background:rgba(255,255,255,.08); color:#fff; font-size:14px; font-weight:800; letter-spacing:.04em; }
     input, textarea, select {
-      width:100%; border:1px solid #cbd5e1; border-radius:9px; padding:10px 11px;
+      width:100%; min-height:42px; border:1px solid #cbd5e1; border-radius:10px; padding:10px 12px;
       font:13px "Segoe UI", Tahoma, Arial, sans-serif; background:#fff; color:#14213d;
-      transition:border .15s, box-shadow .15s, transform .15s;
+      transition:border .15s, box-shadow .15s;
     }
-    input:focus, textarea:focus, select:focus { outline:none; border-color:#38bdf8; box-shadow:0 0 0 3px rgba(56,189,248,.16); }
-    textarea { min-height:68px; resize:vertical; }
-    .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
-    .row-box { border:1px solid rgba(203,213,225,.16); border-radius:12px; padding:9px; margin-bottom:8px; background:rgba(255,255,255,.075); backdrop-filter:blur(4px); }
+    input:focus, textarea:focus, select:focus, button:focus-visible { outline:3px solid rgba(56,189,248,.55); outline-offset:2px; border-color:#38bdf8; }
+    textarea { min-height:76px; resize:vertical; line-height:1.6; }
+    .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .field-label { display:block; margin:10px 0 6px; font-size:12px; font-weight:700; color:#dbeafe; }
+    .row-box { border:1px solid rgba(203,213,225,.2); border-radius:13px; padding:10px; margin-bottom:9px; background:rgba(255,255,255,.08); }
     .line-grid { display:grid; grid-template-columns:1fr 112px 34px; gap:7px; }
     .detail-grid { display:grid; grid-template-columns:1fr 100px 34px; gap:7px; }
     button { border:0; border-radius:9px; padding:10px 12px; cursor:pointer; font:700 13px "Segoe UI", Tahoma, Arial, sans-serif; transition:.16s ease; }
-    button:hover { transform:translateY(-1px); filter:brightness(1.04); }
+    button:hover { filter:brightness(1.08); }
     button:active { transform:translateY(0); }
-    .add { background:rgba(56,189,248,.13); color:#bae6fd; width:100%; border:1px dashed rgba(186,230,253,.38); }
-    .remove { background:rgba(248,113,113,.12); color:#fecaca; height:39px; }
+    .add { background:rgba(56,189,248,.13); color:#bae6fd; width:100%; min-height:43px; border:1px dashed rgba(186,230,253,.48); }
+    .remove { background:rgba(248,113,113,.12); color:#fecaca; min-width:38px; height:42px; }
     .actions { display:grid; grid-template-columns:.75fr 1fr 1fr; gap:8px; margin-top:18px; position:sticky; bottom:-28px; background:linear-gradient(180deg,rgba(16,42,67,0),#102a43 18%,#102a43 100%); padding:16px 0 4px; z-index:5; }
+    .actions button { min-height:46px; }
     .download { background:linear-gradient(135deg,#22c55e,#15803d); color:#fff; box-shadow:0 8px 18px rgba(22,128,61,.22); }
     .clear { background:rgba(255,255,255,.11); color:#fff; border:1px solid rgba(255,255,255,.13); }
     .actions button:last-child { background:linear-gradient(135deg,#8b5cf6,#6d28d9); color:#fff; box-shadow:0 8px 18px rgba(109,40,217,.22); }
     .preview-wrap { padding:28px; overflow:auto; display:flex; align-items:flex-start; justify-content:center; background:radial-gradient(circle at top left,#fff 0,#edf2f7 55%,#e5eaf1 100%); }
-    .card { width:min(900px,100%); background:#f8fafc; border:1px solid #bac5d3; border-radius:18px; overflow:hidden; direction:rtl; box-shadow:0 18px 45px rgba(15,41,82,.12); }
-    .card-header { display:flex; align-items:center; gap:16px; background:linear-gradient(135deg,var(--navy),var(--navy-2)); color:#fff; padding:24px 28px; direction:ltr; text-align:left; }
-    .card-logo { width:68px; height:68px; flex:0 0 68px; object-fit:contain; padding:3px; border-radius:5px; background:#fff; }
+    .card { width:min(940px,100%); background:#fff; border:1px solid #cbd5e1; border-radius:18px; overflow:hidden; direction:rtl; box-shadow:0 22px 55px rgba(15,41,82,.14); }
+    .card-header { display:flex; align-items:center; gap:18px; background:linear-gradient(125deg,#0b1f35,var(--navy-2)); color:#fff; padding:26px 30px; direction:ltr; text-align:left; border-bottom:4px solid #38bdf8; }
+    .card-logo { width:72px; height:72px; flex:0 0 72px; object-fit:contain; padding:4px; border-radius:12px; background:#fff; }
     .card-heading { min-width:0; }
-    .card-header h2 { color:#fff; margin:0 0 8px; font-size:26px; direction:ltr; }
-    .card-meta { color:#cbd5e1; font-size:16px; }
-    .card-body { padding:18px 24px 24px; }
-    .sig { background:linear-gradient(90deg,#e8eef6,#f1f5f9); border:1px solid #cbd5e1; border-radius:10px; padding:12px 14px; color:var(--navy); font-weight:bold; direction:ltr; text-align:left; }
-    .section-title { margin:16px 0 7px; background:linear-gradient(90deg,#475569,#64748b); color:#fff; border-radius:8px; padding:9px 12px; font-size:15px; }
-    table { width:100%; border-collapse:separate; border-spacing:0; table-layout:fixed; background:#fff; overflow:hidden; border-radius:8px; }
-    th, td { border:1px solid var(--line); padding:9px 10px; text-align:right; vertical-align:top; overflow-wrap:anywhere; word-break:normal; line-height:1.55; }
-    th { background:#eaf0f7; font-size:14px; }
-    td { font-size:14px; }
+    .card-header h2 { color:#fff; margin:0 0 8px; font-size:27px; direction:ltr; }
+    .card-meta { color:#dbeafe; font-size:14px; }
+    .card-body { padding:22px 28px 28px; background:linear-gradient(180deg,#fff 0%,#f8fafc 100%); }
+    .sig { background:#f1f7fb; border:1px solid #cbd5e1; border-left:4px solid #38bdf8; border-radius:10px; padding:12px 15px; color:var(--navy); font-weight:800; direction:ltr; text-align:left; }
+    .report-section { margin-top:17px; break-inside:avoid; page-break-inside:avoid; }
+    .section-title { margin:0 0 7px; background:linear-gradient(90deg,#173f67,#2563eb); color:#fff; border-radius:8px; padding:10px 13px; font-size:15px; font-weight:800; }
+    table { width:100%; border-collapse:separate; border-spacing:0; table-layout:fixed; background:#fff; overflow:hidden; border:1px solid var(--line); border-radius:8px; }
+    th, td { border-left:1px solid var(--line); border-top:1px solid var(--line); padding:9px 10px; text-align:right; vertical-align:top; overflow-wrap:anywhere; word-break:normal; line-height:1.55; }
+    th:last-child, td:last-child { border-left:0; }
+    thead th { border-top:0; }
+    th { background:#eaf0f7; color:#173f67; font-size:13px; }
+    tbody tr:nth-child(even) td { background:#f8fafc; }
+    td { font-size:13px; }
     .active,.desactive { text-align:center; font-weight:bold; }
     .active { background:#dcfce7; color:var(--success); }
     .desactive { background:#fee2e2; color:var(--danger); }
@@ -74,9 +85,21 @@
     .card-qr-strip strong { display:block; color:#102a43; font-size:13px; }
     .card-qr-strip span { display:block; color:#64748b; font-size:11px; margin-top:3px; }
     .card-qr-strip.visible { display:flex; }
+    .pdf-stage { position:fixed; left:-10000px; top:0; width:794px; z-index:-1; }
+    .pdf-page { width:794px; height:1123px; padding:34px 38px 28px; display:flex; flex-direction:column; overflow:hidden; background:#fff; color:#14213d; font-family:"Segoe UI",Tahoma,Arial,sans-serif; }
+    .pdf-page-header { height:78px; flex:0 0 78px; display:flex; align-items:center; gap:12px; padding:9px 12px; background:linear-gradient(125deg,#0b1f35,#173f67); border-bottom:3px solid #38bdf8; color:#fff; direction:ltr; text-align:left; }
+    .pdf-page-header img { width:52px; height:52px; object-fit:contain; padding:3px; border-radius:7px; background:#fff; }
+    .pdf-page-header h2 { margin:0 0 5px; color:#fff; font-size:17px; }
+    .pdf-page-header div { color:#dbeafe; font-size:10px; }
+    .pdf-page-body { height:935px; flex:0 0 935px; overflow:hidden; padding-top:14px; direction:rtl; }
+    .pdf-page-body .sig { padding:9px 12px; font-size:11px; }
+    .pdf-page-body .report-section { margin-top:12px; }
+    .pdf-page-body .section-title { font-size:12px; padding:7px 10px; margin-bottom:5px; }
+    .pdf-page-body th,.pdf-page-body td { padding:6px 7px; font-size:10px; line-height:1.4; }
+    .pdf-page-footer { height:22px; flex:0 0 22px; margin-top:auto; border-top:1px solid #dbe3ec; padding-top:6px; color:#64748b; text-align:center; font-size:9px; direction:ltr; }
     @media (max-width:900px) {
       .app { grid-template-columns:1fr; }
-      .editor { max-height:none; }
+      .editor { max-height:none; padding:20px 16px 24px; }
       .preview-wrap { padding:10px 10px 82px; }
       .card { width:100%; border-radius:12px; }
       .actions { position:static; }
@@ -108,27 +131,45 @@
 <body>
   <div class="app">
     <aside class="editor">
-      <h1>معطيات التقرير اليومي</h1>
+      <h1>إعداد التقرير اليومي</h1>
+      <p class="editor-intro">املأ بيانات التدخل، وسيظهر التقرير مباشرة في المعاينة. تُحفظ مسودتك تلقائياً على هذا الجهاز.</p>
       <div class="grid2">
         <div><label for="ref">المرجع (تلقائي)</label><input id="ref" readonly aria-readonly="true" /></div>
-        <div><label>التاريخ والوقت</label><input id="datetime" value="30/11/2026 08:15" /></div>
+        <div><label for="datetime">التاريخ والوقت</label><input id="datetime" value="30/11/2026 08:15" /></div>
       </div>
-      <label>اسم المؤسسة</label><input id="company" value="SARL - PLASTIQUE- ELGHALLA" />
-      <label>المسؤول</label><input id="inspector" value="R.Belguidoum" />
+      <label for="company">اسم المؤسسة</label><input id="company" value="SARL - PLASTIQUE- ELGHALLA" />
+      <div class="field-label" id="leadLabel">مسؤول الصيانة</div><div class="fixed-lead" role="note" aria-labelledby="leadLabel">B.BENSBAA</div>
 
-      <h2>حالة الخطوط</h2><div id="lines"></div>
-      <button class="add" type="button" onclick="addLine()">+ إضافة خط</button>
+      <section class="editor-section">
+        <h2>حالة خطوط الإنتاج</h2>
+        <p class="section-help">حدّد حالة كل خط وأضف ملاحظة عند الحاجة.</p>
+        <div id="lines"></div>
+        <button class="add" type="button" onclick="addLine()">+ إضافة خط إنتاج</button>
+      </section>
 
-      <h2>الأعطال</h2><div id="faults"></div>
-      <button class="add" type="button" onclick="addFault()">+ إضافة عطل</button>
+      <section class="editor-section">
+        <h2>الأعطال والتدخلات</h2>
+        <p class="section-help">سجّل العطل والإجراء واسم التقني المنفذ أو الفريق.</p>
+        <div id="faults"></div>
+        <button class="add" type="button" onclick="addFault()">+ إضافة عطل أو تدخل</button>
+      </section>
 
-      <h2>المهام الإضافية</h2><div id="tasks"></div>
-      <button class="add" type="button" onclick="addTask()">+ إضافة مهمة</button>
+      <section class="editor-section">
+        <h2>المهام الإضافية</h2>
+        <p class="section-help">للمهام غير المرتبطة بعطل، سجّل ما أُنجز واسم التقني المنفذ أو الفريق.</p>
+        <div id="tasks"></div>
+        <button class="add" type="button" onclick="addTask()">+ إضافة مهمة</button>
+      </section>
 
-      <h2>قطع الغيار</h2><div id="parts"></div>
-      <button class="add" type="button" onclick="addPart()">+ إضافة قطعة غيار</button>
+      <section class="editor-section">
+        <h2>قطع الغيار</h2>
+        <div id="parts"></div>
+        <button class="add" type="button" onclick="addPart()">+ إضافة قطعة غيار</button>
+      </section>
 
-      <label>ملاحظات</label><textarea id="notes">التشغيل مستقر بعد المعاينة الصباحية.</textarea>
+      <section class="editor-section">
+        <label for="notes">ملاحظات التقرير</label><textarea id="notes">التشغيل مستقر بعد المعاينة الصباحية.</textarea>
+      </section>
       <div class="actions">
         <button class="clear" type="button" onclick="clearAll()">جديد</button>
         <button class="download" type="button" onclick="downloadPDF()">تحميل PDF</button>
@@ -146,14 +187,15 @@
 
   <script>
     const REPORT_API_BASE = String(window.ELGHALLA_API_BASE || "").trim().replace(/\/+$/, "");
+    const MAINTENANCE_LEAD = "B.BENSBAA";
     let reportLines = [
       {line:"1",status:"ACTIVE",observation:""},{line:"2",status:"ACTIVE",observation:""},
       {line:"3",status:"ACTIVE",observation:""},{line:"4",status:"ACTIVE",observation:""},
       {line:"5",status:"DESACTIVE",observation:"Stop on wooden triangles path"},
       {line:"Granulé",status:"ACTIVE",observation:""},{line:"Mondra",status:"ACTIVE",observation:""},{line:"Fil",status:"ACTIVE",observation:""}
     ];
-    let faults = [{ligne:"5",panne:"توقف على مسار المثلثات الخشبية",action:"ضبط مفتاح النهاية على مسار تحرك المثلثات واختبار التشغيل",status:"تم الانتهاء"}];
-    let tasks = [{task:"فحص التغذية والتوصيلات الكهربائية",done:"تم الانتهاء"}];
+    let faults = [{ligne:"5",panne:"توقف على مسار المثلثات الخشبية",action:"ضبط مفتاح النهاية على مسار تحرك المثلثات واختبار التشغيل",status:"تم الانتهاء",technicians:""}];
+    let tasks = [{task:"فحص التغذية والتوصيلات الكهربائية",done:"تم الانتهاء",technicians:""}];
     let parts = [{name:"Limit Switch",specs:"24VDC / IP67",qty:"02"}];
     let qrSummaryOnly = false;
     let currentReportUrl = "";
@@ -171,49 +213,52 @@
     function renderEditors() {
       document.getElementById("lines").innerHTML = reportLines.map((x,i) => `<div class="row-box line-grid">
         <input value="${esc(x.line)}" aria-label="اسم الخط" oninput="reportLines[${i}].line=this.value;updateCard();save()">
-        <select onchange="reportLines[${i}].status=this.value;updateCard();save()"><option ${x.status === "ACTIVE" ? "selected" : ""}>ACTIVE</option><option ${x.status === "DESACTIVE" ? "selected" : ""}>DESACTIVE</option></select>
-        <button class="remove" type="button" onclick="reportLines.splice(${i},1);renderEditors();updateCard();save()">×</button>
-        <textarea style="grid-column:1/3" placeholder="الملاحظة" oninput="reportLines[${i}].observation=this.value;updateCard();save()">${esc(x.observation)}</textarea>
+        <select aria-label="حالة الخط" onchange="reportLines[${i}].status=this.value;updateCard();save()"><option ${x.status === "ACTIVE" ? "selected" : ""}>ACTIVE</option><option ${x.status === "DESACTIVE" ? "selected" : ""}>DESACTIVE</option></select>
+        <button class="remove" type="button" aria-label="حذف الخط" onclick="reportLines.splice(${i},1);renderEditors();updateCard();save()">×</button>
+        <textarea style="grid-column:1/3" aria-label="ملاحظة الخط" placeholder="ملاحظة عن الخط (اختياري)" oninput="reportLines[${i}].observation=this.value;updateCard();save()">${esc(x.observation)}</textarea>
       </div>`).join("");
 
       document.getElementById("faults").innerHTML = faults.map((x,i) => `<div class="row-box">
-        <div class="detail-grid"><input placeholder="الخط" value="${esc(x.ligne)}" oninput="faults[${i}].ligne=this.value;updateCard();save()"><input placeholder="الحالة" value="${esc(x.status)}" oninput="faults[${i}].status=this.value;updateCard();save()"><button class="remove" onclick="faults.splice(${i},1);renderEditors();updateCard();save()">×</button></div>
-        <textarea style="margin-top:6px" placeholder="العطل" oninput="faults[${i}].panne=this.value;updateCard();save()">${esc(x.panne)}</textarea>
-        <textarea style="margin-top:6px" placeholder="الإجراء المنفذ" oninput="faults[${i}].action=this.value;updateCard();save()">${esc(x.action)}</textarea>
+        <div class="detail-grid"><input aria-label="الخط المتعطل" placeholder="الخط" value="${esc(x.ligne)}" oninput="faults[${i}].ligne=this.value;updateCard();save()"><input aria-label="الحالة النهائية" placeholder="الحالة النهائية" value="${esc(x.status)}" oninput="faults[${i}].status=this.value;updateCard();save()"><button class="remove" type="button" aria-label="حذف العطل" onclick="faults.splice(${i},1);renderEditors();updateCard();save()">×</button></div>
+        <textarea style="margin-top:7px" aria-label="وصف العطل" placeholder="وصف العطل" oninput="faults[${i}].panne=this.value;updateCard();save()">${esc(x.panne)}</textarea>
+        <textarea style="margin-top:7px" aria-label="الإجراء المنفذ" placeholder="الإجراء المنفذ" oninput="faults[${i}].action=this.value;updateCard();save()">${esc(x.action)}</textarea>
+        <input style="margin-top:7px" aria-label="التقني المنفذ للعطل" placeholder="اسم التقني أو فريق العمل المنفذ" value="${esc(x.technicians||"")}" oninput="faults[${i}].technicians=this.value;updateCard();save()">
       </div>`).join("");
 
-      document.getElementById("tasks").innerHTML = tasks.map((x,i) => `<div class="row-box detail-grid"><input placeholder="المهمة" value="${esc(x.task)}" oninput="tasks[${i}].task=this.value;updateCard();save()"><input placeholder="النتيجة" value="${esc(x.done)}" oninput="tasks[${i}].done=this.value;updateCard();save()"><button class="remove" onclick="tasks.splice(${i},1);renderEditors();updateCard();save()">×</button></div>`).join("");
+      document.getElementById("tasks").innerHTML = tasks.map((x,i) => `<div class="row-box">
+        <div class="detail-grid"><input aria-label="المهمة الإضافية" placeholder="المهمة" value="${esc(x.task)}" oninput="tasks[${i}].task=this.value;updateCard();save()"><input aria-label="نتيجة المهمة" placeholder="ما تم إنجازه" value="${esc(x.done)}" oninput="tasks[${i}].done=this.value;updateCard();save()"><button class="remove" type="button" aria-label="حذف المهمة" onclick="tasks.splice(${i},1);renderEditors();updateCard();save()">×</button></div>
+        <input style="margin-top:7px" aria-label="التقني المنفذ للمهمة" placeholder="اسم التقني أو فريق العمل المنفذ" value="${esc(x.technicians||"")}" oninput="tasks[${i}].technicians=this.value;updateCard();save()">
+      </div>`).join("");
 
       document.getElementById("parts").innerHTML = parts.map((x,i) => `<div class="row-box">
-        <div class="detail-grid"><input placeholder="الاسم" value="${esc(x.name)}" oninput="parts[${i}].name=this.value;updateCard();save()"><input placeholder="الكمية" value="${esc(x.qty)}" oninput="parts[${i}].qty=this.value;updateCard();save()"><button class="remove" onclick="parts.splice(${i},1);renderEditors();updateCard();save()">×</button></div>
-        <input style="margin-top:6px" placeholder="المواصفات التقنية" value="${esc(x.specs)}" oninput="parts[${i}].specs=this.value;updateCard();save()">
+        <div class="detail-grid"><input aria-label="اسم قطعة الغيار" placeholder="الاسم" value="${esc(x.name)}" oninput="parts[${i}].name=this.value;updateCard();save()"><input aria-label="كمية قطعة الغيار" placeholder="الكمية" value="${esc(x.qty)}" oninput="parts[${i}].qty=this.value;updateCard();save()"><button class="remove" type="button" aria-label="حذف قطعة الغيار" onclick="parts.splice(${i},1);renderEditors();updateCard();save()">×</button></div>
+        <input style="margin-top:7px" aria-label="مواصفات قطعة الغيار" placeholder="المواصفات التقنية" value="${esc(x.specs)}" oninput="parts[${i}].specs=this.value;updateCard();save()">
       </div>`).join("");
     }
 
     function addLine(){ reportLines.push({line:"",status:"ACTIVE",observation:""});renderEditors();updateCard();save(); }
-    function addFault(){ faults.push({ligne:"",panne:"",action:"",status:"تم الانتهاء"});renderEditors();updateCard();save(); }
-    function addTask(){ tasks.push({task:"",done:"تم الانتهاء"});renderEditors();updateCard();save(); }
+    function addFault(){ faults.push({ligne:"",panne:"",action:"",status:"تم الانتهاء",technicians:""});renderEditors();updateCard();save(); }
+    function addTask(){ tasks.push({task:"",done:"تم الانتهاء",technicians:""});renderEditors();updateCard();save(); }
     function addPart(){ parts.push({name:"",specs:"",qty:""});renderEditors();updateCard();save(); }
 
     function updateCard(persist = true) {
       const company=document.getElementById("company").value.trim();
       const ref=document.getElementById("ref").value.trim();
       const datetime=document.getElementById("datetime").value.trim();
-      const inspector=document.getElementById("inspector").value.trim();
-      const sig=`Technicien maintenance : ${inspector}`;
+      const sig=`Maintenance Manager: ${MAINTENANCE_LEAD}`;
       const linesHtml=reportLines.map(x=>`<tr><td>${esc(x.line||"-")}</td><td class="${x.status=== "ACTIVE"?"active":"desactive"}">${esc(x.status)}</td><td>${esc(x.observation||"-")}</td></tr>`).join("");
-      const faultsHtml=qrSummaryOnly?`<tr><td colspan="4" class="empty">تفاصيل هذا القسم غير مضمنة في QR المختصر</td></tr>`:faults.length?faults.map(x=>`<tr><td>${esc(x.ligne||"-")}</td><td>${esc(x.panne||"-")}</td><td>${esc(x.action||"-")}</td><td>${esc(x.status||"-")}</td></tr>`).join(""):`<tr><td colspan="4" class="empty">لا توجد أعطال</td></tr>`;
-      const tasksHtml=qrSummaryOnly?`<tr><td colspan="2" class="empty">تفاصيل هذا القسم غير مضمنة في QR المختصر</td></tr>`:tasks.length?tasks.map(x=>`<tr><td>${esc(x.task||"-")}</td><td>${esc(x.done||"-")}</td></tr>`).join(""):`<tr><td colspan="2" class="empty">لا توجد مهام إضافية</td></tr>`;
+      const faultsHtml=qrSummaryOnly?`<tr><td colspan="5" class="empty">تفاصيل هذا القسم غير مضمنة في QR المختصر</td></tr>`:faults.length?faults.map(x=>`<tr><td>${esc(x.ligne||"-")}</td><td>${esc(x.panne||"-")}</td><td>${esc(x.action||"-")}</td><td>${esc(x.status||"-")}</td><td>${esc(x.technicians||"-")}</td></tr>`).join(""):`<tr><td colspan="5" class="empty">لا توجد أعطال</td></tr>`;
+      const tasksHtml=qrSummaryOnly?`<tr><td colspan="3" class="empty">تفاصيل هذا القسم غير مضمنة في QR المختصر</td></tr>`:tasks.length?tasks.map(x=>`<tr><td>${esc(x.task||"-")}</td><td>${esc(x.done||"-")}</td><td>${esc(x.technicians||"-")}</td></tr>`).join(""):`<tr><td colspan="3" class="empty">لا توجد مهام إضافية</td></tr>`;
       const partsHtml=qrSummaryOnly?`<tr><td colspan="3" class="empty">تفاصيل هذا القسم غير مضمنة في QR المختصر</td></tr>`:parts.length?parts.map(x=>`<tr><td>${esc(x.name||"-")}</td><td>${esc(x.specs||"-")}</td><td>${esc(x.qty||"-")}</td></tr>`).join(""):`<tr><td colspan="3" class="empty">لا توجد قطع غيار</td></tr>`;
       document.getElementById("reportCard").innerHTML=`
-        <header class="card-header"><img class="card-logo" src="./logo_elghalla.png" alt="شعار شركة الغلة"><div class="card-heading"><h2>${esc(company)}</h2><div class="card-meta">REF: ${esc(ref)} &nbsp; | &nbsp; ${esc(datetime)}</div></div></header>
+        <header class="card-header"><img class="card-logo" src="./logo_elghalla.png" alt="شعار شركة الغلة"><div class="card-heading"><h2>${esc(company)}</h2><div class="card-meta">DAILY MAINTENANCE REPORT &nbsp; | &nbsp; MAINTENANCE MANAGER: ${MAINTENANCE_LEAD} &nbsp; | &nbsp; REF: ${esc(ref)} &nbsp; | &nbsp; ${esc(datetime)}</div></div></header>
         <div class="card-body"><div class="sig">${esc(sig)}</div>
           <div class="card-qr-strip${currentReportUrl ? " visible" : ""}" id="cardQrStrip"><img id="cardQrImage" alt="رمز QR للتقرير"><div><strong>وصول مباشر للتقرير الكامل</strong><span>يمكن حفظ الرابط أو مسح الرمز مرة واحدة فقط</span></div></div>
-          <div class="section-title">حالة الخطوط</div><table><colgroup><col style="width:20%"><col style="width:25%"><col style="width:55%"></colgroup><thead><tr><th>الخط</th><th>الحالة</th><th>الملاحظة</th></tr></thead><tbody>${linesHtml||`<tr><td colspan="3" class="empty">لا توجد خطوط</td></tr>`}</tbody></table>
-          <div class="section-title">قسم الأعطال</div><table><colgroup><col style="width:12%"><col style="width:29%"><col style="width:39%"><col style="width:20%"></colgroup><thead><tr><th>الخط</th><th>العطل</th><th>الإجراء المنفذ</th><th>الحالة النهائية</th></tr></thead><tbody>${faultsHtml}</tbody></table>
-          <div class="section-title">المهام غير المرتبطة بالأعطال</div><table><colgroup><col style="width:55%"><col style="width:45%"></colgroup><thead><tr><th>المهمة</th><th>ما تم إنجازه</th></tr></thead><tbody>${tasksHtml}</tbody></table>
-          <div class="section-title">جدول قطع الغيار المطلوبة</div><table><colgroup><col style="width:30%"><col style="width:50%"><col style="width:20%"></colgroup><thead><tr><th>الاسم</th><th>المواصفات التقنية</th><th>الكمية</th></tr></thead><tbody>${partsHtml}</tbody></table>
-          <div class="section-title">ملاحظات</div><table><tbody><tr><td>${qrSummaryOnly?"تفاصيل هذا القسم غير مضمنة في QR المختصر":esc(document.getElementById("notes").value.trim()||"-")}</td></tr></tbody></table>
+          <section class="report-section"><div class="section-title">حالة خطوط الإنتاج</div><table><colgroup><col style="width:20%"><col style="width:22%"><col style="width:58%"></colgroup><thead><tr><th>الخط</th><th>الحالة</th><th>الملاحظة</th></tr></thead><tbody>${linesHtml||`<tr><td colspan="3" class="empty">لا توجد خطوط</td></tr>`}</tbody></table></section>
+          <section class="report-section"><div class="section-title">الأعطال والتدخلات</div><table><colgroup><col style="width:9%"><col style="width:22%"><col style="width:30%"><col style="width:18%"><col style="width:21%"></colgroup><thead><tr><th>الخط</th><th>العطل</th><th>الإجراء المنفذ</th><th>الحالة النهائية</th><th>التقني المنفذ</th></tr></thead><tbody>${faultsHtml}</tbody></table></section>
+          <section class="report-section"><div class="section-title">المهام الإضافية غير المرتبطة بالأعطال</div><table><colgroup><col style="width:37%"><col style="width:37%"><col style="width:26%"></colgroup><thead><tr><th>المهمة</th><th>ما تم إنجازه</th><th>التقني المنفذ</th></tr></thead><tbody>${tasksHtml}</tbody></table></section>
+          <section class="report-section"><div class="section-title">قطع الغيار المطلوبة</div><table><colgroup><col style="width:30%"><col style="width:50%"><col style="width:20%"></colgroup><thead><tr><th>الاسم</th><th>المواصفات التقنية</th><th>الكمية</th></tr></thead><tbody>${partsHtml}</tbody></table></section>
+          <section class="report-section"><div class="section-title">ملاحظات التقرير</div><table><tbody><tr><td>${qrSummaryOnly?"تفاصيل هذا القسم غير مضمنة في QR المختصر":esc(document.getElementById("notes").value.trim()||"-")}</td></tr></tbody></table></section>
           <div class="sig bottom-sign">${esc(sig)}</div>
         </div>`;
       if (persist) save();
@@ -221,11 +266,29 @@
 
     function save(){
       currentReportUrl = "";
-      const state={company:company.value,ref:ref.value,datetime:datetime.value,inspector:inspector.value,notes:notes.value,lines:reportLines,faults,tasks,parts};
+      const state={
+        company:document.getElementById("company").value,
+        ref:document.getElementById("ref").value,
+        datetime:document.getElementById("datetime").value,
+        inspector:MAINTENANCE_LEAD,
+        notes:document.getElementById("notes").value,
+        lines:reportLines,faults,tasks,parts
+      };
       localStorage.setItem("elghalla-daily-report",JSON.stringify(state));
     }
     function load(){
-      try { const s=JSON.parse(localStorage.getItem("elghalla-daily-report")); if(!s)return; if(s.company)company.value=s.company;if(/^GHL-\d{6}-(?:[A-Fa-f0-9]{32}|[A-Za-z0-9_-]{22})$/.test(s.ref||""))ref.value=s.ref;if(s.datetime)datetime.value=s.datetime;if(s.inspector)inspector.value=s.inspector;if(s.notes)notes.value=s.notes;if(s.lines)reportLines=s.lines;if(s.faults)faults=s.faults;if(s.tasks)tasks=s.tasks;if(s.parts)parts=s.parts; } catch(e){}
+      try {
+        const s=JSON.parse(localStorage.getItem("elghalla-daily-report"));
+        if(!s)return;
+        if(s.company)document.getElementById("company").value=s.company;
+        if(/^GHL-\d{6}-(?:[A-Fa-f0-9]{32}|[A-Za-z0-9_-]{22})$/.test(s.ref||""))document.getElementById("ref").value=s.ref;
+        if(s.datetime)document.getElementById("datetime").value=s.datetime;
+        if(s.notes)document.getElementById("notes").value=s.notes;
+        if(Array.isArray(s.lines))reportLines=s.lines;
+        if(Array.isArray(s.faults))faults=s.faults;
+        if(Array.isArray(s.tasks))tasks=s.tasks;
+        if(Array.isArray(s.parts))parts=s.parts;
+      } catch(e){}
     }
     function clearAll(){ if(confirm("إزالة المعطيات وبدء تقرير جديد؟")){localStorage.removeItem("elghalla-daily-report");location.reload();} }
     function syncCardQr() {
@@ -260,6 +323,7 @@
       }
     }
     async function downloadPDF(){
+      let pdfStage;
       try {
         if (!document.body.classList.contains("read-only") && !currentReportUrl) {
           const generated = await generateQR(false);
@@ -271,73 +335,121 @@
           image.decode().catch(() => undefined)
         ));
         const sourceCard = document.getElementById("reportCard");
-        const card = sourceCard.cloneNode(true);
-        card.removeAttribute("id");
-        card.style.cssText = [
-          "position:absolute",
-          "left:-1200px",
-          "top:0",
-          "width:794px",
-          "max-width:none",
-          "direction:rtl",
-          "background:#f8fafc",
-          "border:1px solid #bac5d3",
-          "border-radius:16px",
-          "overflow:hidden",
-          "font-family:'Segoe UI',Tahoma,Arial,sans-serif",
-          "font-size:12px",
-          "line-height:1.55"
-        ].join(";");
-        card.querySelectorAll("th,td").forEach(cell => {
-          cell.style.padding = "8px";
-          cell.style.fontSize = "11px";
-          cell.style.lineHeight = "1.45";
-        });
-        card.querySelectorAll(".section-title").forEach(title => {
-          title.style.fontSize = "13px";
-          title.style.padding = "8px 10px";
-        });
-        const header = card.querySelector(".card-header");
-        if (header) {
-          header.style.padding = "20px 24px";
-          const heading = header.querySelector("h2");
-          if (heading) heading.style.fontSize = "24px";
+        const sourceBody = sourceCard.querySelector(".card-body");
+        const sourceHeader = sourceCard.querySelector(".card-header");
+        pdfStage = document.createElement("div");
+        pdfStage.className = "pdf-stage";
+        document.body.appendChild(pdfStage);
+
+        const pages = [];
+        function createPdfPage(){
+          const page = document.createElement("section");
+          page.className = "pdf-page";
+          const header = sourceHeader.cloneNode(true);
+          header.className = "pdf-page-header";
+          const body = document.createElement("div");
+          body.className = "pdf-page-body";
+          const footer = document.createElement("footer");
+          footer.className = "pdf-page-footer";
+          page.append(header,body,footer);
+          pdfStage.appendChild(page);
+          const result = {page,body,footer};
+          pages.push(result);
+          return result;
         }
-        document.body.appendChild(card);
-        await Promise.all(Array.from(card.querySelectorAll("img"), image =>
+        function addSplitSection(section,page){
+          const rows = Array.from(section.querySelectorAll("tbody tr"));
+          let fragment = null;
+          let fragmentRows = 0;
+          function startFragment(continued){
+            if (page.body.childElementCount > 0) page = createPdfPage();
+            fragment = section.cloneNode(true);
+            const title = fragment.querySelector(".section-title");
+            if (continued && title) title.textContent += " — تابع";
+            fragment.querySelector("tbody").innerHTML = "";
+            page.body.appendChild(fragment);
+            fragmentRows = 0;
+            return page;
+          }
+
+          for (const row of rows) {
+            if (!fragment) {
+              page = startFragment(false);
+            }
+            let body = page.body;
+            let tableBody = fragment.querySelector("tbody");
+            tableBody.appendChild(row.cloneNode(true));
+            if (body.scrollHeight > body.clientHeight && fragmentRows > 0) {
+              tableBody.lastElementChild.remove();
+              page = startFragment(true);
+              body = page.body;
+              tableBody = fragment.querySelector("tbody");
+              tableBody.appendChild(row.cloneNode(true));
+            }
+            fragmentRows++;
+          }
+          return page;
+        }
+
+        let currentPage = createPdfPage();
+        let qrBlock = null;
+        for (const sourceBlock of Array.from(sourceBody.children)) {
+          if (sourceBlock.classList.contains("card-qr-strip")) {
+            qrBlock = sourceBlock.cloneNode(true);
+            continue;
+          }
+          if (sourceBlock.classList.contains("sig") && !sourceBlock.classList.contains("bottom-sign")) continue;
+          if (sourceBlock.classList.contains("bottom-sign") && qrBlock) {
+            currentPage.body.appendChild(qrBlock);
+            if (currentPage.body.scrollHeight > currentPage.body.clientHeight) {
+              qrBlock.remove();
+              currentPage = createPdfPage();
+              currentPage.body.appendChild(qrBlock);
+            }
+          }
+          const block = sourceBlock.cloneNode(true);
+          currentPage.body.appendChild(block);
+          if (currentPage.body.scrollHeight <= currentPage.body.clientHeight) continue;
+
+          block.remove();
+          if (currentPage.body.childElementCount > 0) {
+            currentPage = createPdfPage();
+            currentPage.body.appendChild(block);
+            if (currentPage.body.scrollHeight <= currentPage.body.clientHeight) continue;
+            block.remove();
+          }
+
+          if (block.classList.contains("report-section")) {
+            currentPage = addSplitSection(block,currentPage);
+          } else {
+            currentPage.body.appendChild(block);
+          }
+        }
+
+        pages.forEach((page,index) => {
+          page.footer.textContent = `ELGHALLA  |  ${document.getElementById("ref").value}  |  PAGE ${index + 1} / ${pages.length}`;
+        });
+        await Promise.all(Array.from(pdfStage.querySelectorAll("img"), image =>
           image.decode().catch(() => undefined)
         ));
-
-        const canvas = await html2canvas(card,{
-          scale:2,
-          useCORS:true,
-          backgroundColor:"#f8fafc",
-          width:card.scrollWidth,
-          height:card.scrollHeight,
-          windowWidth:card.scrollWidth
-        });
-        card.remove();
         const { jsPDF } = window.jspdf;
         const pdf = new jsPDF({orientation:"portrait",unit:"mm",format:"a4",compress:true});
-        const pageWidth = pdf.internal.pageSize.getWidth();
-        const pageHeight = pdf.internal.pageSize.getHeight();
-        const margin = 5;
-        const usableWidth = pageWidth - margin * 2;
-        const sliceHeight = Math.floor(canvas.width * (pageHeight - margin * 2) / usableWidth);
-        let sourceY = 0;
-        let page = 0;
-        while (sourceY < canvas.height) {
-          if (page > 0) pdf.addPage();
-          const height = Math.min(sliceHeight, canvas.height - sourceY);
-          const pageCanvas = document.createElement("canvas");
-          pageCanvas.width = canvas.width;
-          pageCanvas.height = height;
-          pageCanvas.getContext("2d").drawImage(canvas,0,sourceY,canvas.width,height,0,0,canvas.width,height);
-          const imageHeight = height * usableWidth / canvas.width;
-          pdf.addImage(pageCanvas.toDataURL("image/jpeg",0.92),"JPEG",margin,margin,usableWidth,imageHeight,undefined,"FAST");
-          sourceY += height;
-          page++;
+        for (const [index,page] of pages.entries()) {
+          if (index > 0) pdf.addPage();
+          const canvas = await html2canvas(page.page,{
+            scale:2,
+            useCORS:true,
+            backgroundColor:"#fff",
+            width:794,
+            height:1123,
+            windowWidth:1200,
+            windowHeight:1200
+          });
+          pdf.addImage(canvas.toDataURL("image/jpeg",0.94),"JPEG",0,0,
+            pdf.internal.pageSize.getWidth(),pdf.internal.pageSize.getHeight(),undefined,"FAST");
         }
+        pdfStage.remove();
+        pdfStage = null;
         const filename = `ELGHALLA_${document.getElementById("ref").value||"rapport"}.pdf`;
         const blob = pdf.output("blob");
         const url = URL.createObjectURL(blob);
@@ -349,6 +461,7 @@
         link.remove();
         setTimeout(()=>URL.revokeObjectURL(url),30000);
       } catch(error) {
+        if (pdfStage) pdfStage.remove();
         alert("تعذر إنشاء ملف PDF. جرّب من متصفح حديث أو استخدم مشاركة التقرير.");
         console.error(error);
       }
@@ -392,12 +505,12 @@
             <img src="./logo_elghalla.png" alt="شعار شركة الغلة" style="position:absolute;left:38px;top:27px;width:96px;height:96px;object-fit:contain;padding:4px;border-radius:5px;background:#fff" />
             <div style="direction:ltr;text-align:left;padding:31px 38px 25px 155px">
               <div style="font-size:32px;font-weight:800;letter-spacing:-.5px;color:#fff">${esc(document.getElementById("company").value.trim())}</div>
-              <div style="margin-top:10px;font-size:17px;color:#cbd5e1">REF: ${esc(document.getElementById("ref").value.trim())} &nbsp; | &nbsp; ${esc(document.getElementById("datetime").value.trim())}</div>
+              <div style="margin-top:10px;font-size:17px;color:#cbd5e1">MAINTENANCE MANAGER: ${MAINTENANCE_LEAD} &nbsp; | &nbsp; REF: ${esc(document.getElementById("ref").value.trim())} &nbsp; | &nbsp; ${esc(document.getElementById("datetime").value.trim())}</div>
             </div>
           </div>
           <div style="position:absolute;right:38px;top:190px;width:410px">
             <div style="font-size:14px;font-weight:800;color:#64748b;margin-bottom:10px;text-align:right">المسؤول</div>
-            <div style="direction:ltr;text-align:left;background:#fff;border:1.5px solid #173f67;border-radius:14px;padding:17px 18px;color:#102a43;font-size:21px;font-weight:800;box-shadow:0 10px 24px rgba(15,41,82,.08)">Technicien maintenance : ${esc(document.getElementById("inspector").value.trim())}</div>
+            <div style="direction:ltr;text-align:left;background:#fff;border:1.5px solid #173f67;border-radius:14px;padding:17px 18px;color:#102a43;font-size:21px;font-weight:800;box-shadow:0 10px 24px rgba(15,41,82,.08)">Maintenance Manager: ${MAINTENANCE_LEAD}</div>
             <div style="margin-top:26px;padding:15px 18px;border-right:4px solid #38bdf8;background:#eef5fa;border-radius:10px;text-align:right;color:#475569;font-size:17px;font-weight:700">امسح رمز QR لفتح التقرير الكامل</div>
           </div>
           <div style="position:absolute;left:24px;top:165px;width:500px;height:500px;border-radius:18px;background:#fff;border:1px solid #dbe3ec;padding:16px;box-shadow:0 14px 34px rgba(15,41,82,.12)">
@@ -451,10 +564,10 @@
     }
     function packPayload(payload) {
       return [
-        2, payload.company, payload.ref, payload.datetime, payload.inspector,
+        3, payload.company, payload.ref, payload.datetime, MAINTENANCE_LEAD,
         payload.lines.map(x => [x.line, x.status === "ACTIVE" ? 1 : 0, x.observation]),
-        payload.faults.map(x => [x.ligne, x.panne, x.action, x.status]),
-        payload.tasks.map(x => [x.task, x.done]),
+        payload.faults.map(x => [x.ligne, x.panne, x.action, x.status, x.technicians]),
+        payload.tasks.map(x => [x.task, x.done, x.technicians]),
         payload.parts.map(x => [x.name, x.specs, x.qty]),
         payload.notes
       ];
@@ -471,15 +584,16 @@
           faults: [], tasks: [], parts: [], notes: "", qrSummaryOnly: true
         };
       }
-      if (packed[0] !== 2 || packed.length !== 10 ||
+      if (![2,3].includes(packed[0]) || packed.length !== 10 ||
           !Array.isArray(packed[6]) || !Array.isArray(packed[7]) || !Array.isArray(packed[8])) {
         throw new Error("Unsupported QR payload");
       }
+      const includesTechnicians = packed[0] === 3;
       return {
         company: packed[1], ref: packed[2], datetime: packed[3], inspector: packed[4],
         lines: packed[5].map(x => ({line:x[0], status:x[1] ? "ACTIVE" : "DESACTIVE", observation:x[2]})),
-        faults: packed[6].map(x => ({ligne:x[0], panne:x[1], action:x[2], status:x[3]})),
-        tasks: packed[7].map(x => ({task:x[0], done:x[1]})),
+        faults: packed[6].map(x => ({ligne:x[0], panne:x[1], action:x[2], status:x[3], technicians:includesTechnicians ? x[4] : ""})),
+        tasks: packed[7].map(x => ({task:x[0], done:x[1], technicians:includesTechnicians ? x[2] : ""})),
         parts: packed[8].map(x => ({name:x[0], specs:x[1], qty:x[2]})),
         notes: packed[9], qrSummaryOnly: false
       };
@@ -540,16 +654,20 @@
         company: document.getElementById("company").value.trim(),
         ref: document.getElementById("ref").value.trim(),
         datetime: document.getElementById("datetime").value.trim(),
-        inspector: document.getElementById("inspector").value.trim(),
+        inspector: MAINTENANCE_LEAD,
         lines: reportLines.map(x => ({
           line:String(x.line ?? ""), status:x.status === "ACTIVE" ? "ACTIVE" : "DESACTIVE",
           observation:String(x.observation ?? "")
         })),
         faults: faults.map(x => ({
           ligne:String(x.ligne ?? ""), panne:String(x.panne ?? ""),
-          action:String(x.action ?? ""), status:String(x.status ?? "")
+          action:String(x.action ?? ""), status:String(x.status ?? ""),
+          technicians:String(x.technicians ?? "")
         })),
-        tasks: tasks.map(x => ({task:String(x.task ?? ""), done:String(x.done ?? "")})),
+        tasks: tasks.map(x => ({
+          task:String(x.task ?? ""), done:String(x.done ?? ""),
+          technicians:String(x.technicians ?? "")
+        })),
         parts: parts.map(x => ({name:String(x.name ?? ""), specs:String(x.specs ?? ""), qty:String(x.qty ?? "")})),
         notes: document.getElementById("notes").value.trim()
       };
@@ -607,13 +725,12 @@
         throw new Error("Invalid report payload");
       }
       reportLines = payload.lines;
-      faults = payload.faults;
-      tasks = payload.tasks;
+      faults = payload.faults.map(x => ({...x,technicians:String(x.technicians ?? "")}));
+      tasks = payload.tasks.map(x => ({...x,technicians:String(x.technicians ?? "")}));
       parts = payload.parts;
       document.getElementById("company").value = payload.company || "";
       document.getElementById("ref").value = payload.ref || "";
       document.getElementById("datetime").value = payload.datetime || "";
-      document.getElementById("inspector").value = payload.inspector || "R.Belguidoum";
       document.getElementById("notes").value = payload.notes || "";
       qrSummaryOnly = summaryOnly;
       renderEditors();
@@ -689,7 +806,7 @@
     });
 
     document.getElementById("ref").value = createDraftReference();
-    ["company","datetime","inspector","notes"].forEach(id=>document.getElementById(id).addEventListener("input",()=>{updateCard();save();}));
+    ["company","datetime","notes"].forEach(id=>document.getElementById(id).addEventListener("input",()=>{updateCard();save();}));
     loadReportFromHash().then(found => { if (!found) { load(); } renderEditors(); updateCard(); });
   </script>
 </body>
